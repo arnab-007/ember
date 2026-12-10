@@ -25,9 +25,17 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   1.8 GB, sha256 b26c1c9f...68b; artifact id 16449388982 expires 2026-12-17.
   Hooks ran; Calamares, Plasma, SDDM, Firefox installed. Not booted yet.
   Log note: "No zstd ... using gzip" (add zstd for initramfs).
+- Lab test 2026-12-11: first ISO stopped at SDDM login (user-setup missing: it is
+  only a Recommends of live-config). Fixed (24b17cc: user-setup, live-tools,
+  keyboard-configuration, locales, iproute2) + zstd (02e6584). Rebuilt on lab:
+  boots to Plasma desktop (screens in ~/Codes/project-distro-screens). Pushed.
+- Open issues seen: no installer icon on desktop; network tray icon may show
+  disconnected; 12-hour US clock (locale default); boot menu waits for Enter;
+  Debian/live-build branding in boot menu.
 
 ## Next
-1. Test on lab machine (ssh arnab: Mint 22.3, x86_64 i7-2600, 15 GB, 119 GB free,
+1. Fix open issues above, then test Calamares install to the VM disk.
+   Lab VM setup: test on lab machine (ssh arnab: Mint 22.3, x86_64 i7-2600, 15 GB, 119 GB free,
    docker yes, /dev/kvm only via docker --device, no sudo w/o password).
    Clone at ~/Codes/project-distro there; build in privileged debian:trixie container
    (log ~/Codes/project-distro-build.log); boot with QEMU+KVM in a container, VNC on
