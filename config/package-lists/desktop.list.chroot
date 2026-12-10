@@ -5,6 +5,13 @@
 live-boot
 live-config
 live-config-systemd
+# live-config only *recommends* these; without user-setup no live user
+# is created and SDDM cannot log in automatically
+user-setup
+live-tools
+keyboard-configuration
+locales
+iproute2
 calamares
 calamares-settings-debian
 
