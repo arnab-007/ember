@@ -1,0 +1,7 @@
+#!/bin/sh
+# Compressed swap in RAM: helps low-memory machines stay responsive.
+set -e
+
+if [ -f /etc/default/zramswap ]; then
+	sed -i 's/^#\?ALGO=.*/ALGO=zstd/; s/^#\?PERCENT=.*/PERCENT=50/' /etc/default/zramswap
+fi

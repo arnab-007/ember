@@ -1,0 +1,30 @@
+# ProjectDistro (working name)
+
+A lightweight, beginner-friendly Linux distribution based on **Debian 13 "trixie"** with **KDE Plasma 6**.
+
+- **Light:** a lean Plasma set instead of the full KDE task, no Snap, zram swap.
+- **Lots of apps:** Debian's repositories plus Flathub in Discover, and Distrobox to run software packaged for Ubuntu, Fedora or Arch.
+- **Easy to install:** live ISO with the Calamares installer.
+
+## Build
+
+The ISO is built by GitHub Actions on every push (see `.github/workflows/build-iso.yml`) and attached as a workflow artifact.
+
+To build locally you need a Debian 13 machine or VM (root required):
+
+```sh
+sudo apt install live-build
+sudo lb config
+sudo lb build
+```
+
+## Layout
+
+- `auto/config`: live-build options (release, architecture, installer, ISO labels)
+- `config/package-lists/`: packages on the ISO
+- `config/hooks/normal/`: scripts run inside the image while it is built
+- `config/includes.chroot/`: files copied into the image
+
+## License
+
+To be decided (GPL-3.0-or-later suggested, matching most of the stack).

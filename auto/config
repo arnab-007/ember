@@ -1,0 +1,28 @@
+#!/bin/sh
+# live-build configuration: Debian 13 "trixie" + KDE Plasma 6, amd64 live ISO
+# with the Calamares installer. Run via `lb config` (it calls this script).
+set -e
+
+# Change these once the distro has a name.
+DISTRO_NAME="${DISTRO_NAME:-ProjectDistro}"
+DISTRO_VERSION="${DISTRO_VERSION:-0.1}"
+
+lb config noauto \
+	--mode debian \
+	--distribution trixie \
+	--architectures amd64 \
+	--archive-areas "main contrib non-free non-free-firmware" \
+	--updates true \
+	--security true \
+	--debian-installer none \
+	--apt-recommends false \
+	--firmware-chroot true \
+	--firmware-binary true \
+	--binary-images iso-hybrid \
+	--bootloaders "grub-efi,syslinux" \
+	--bootappend-live "boot=live components quiet splash" \
+	--memtest none \
+	--iso-application "${DISTRO_NAME}" \
+	--iso-publisher "${DISTRO_NAME} project" \
+	--iso-volume "${DISTRO_NAME} ${DISTRO_VERSION}" \
+	"${@}"

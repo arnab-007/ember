@@ -1,0 +1,46 @@
+name: Build ISO
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+      options: --privileged
+    timeout-minutes: 120
+    steps:
+      - name: Install live-build
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso \
+            grub-efi-amd64-bin grub-pc-bin mtools dosfstools \
+            syslinux syslinux-common isolinux ca-certificates git
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: lb config
+
+      - name: Build
+        run: lb build
+
+      - name: Report size
+        run: |
+          ls -lh *.iso
+          sha256sum *.iso | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iso
+          path: |
+            *.iso
+            SHA256SUMS
+            build.log
+          retention-days: 7
+          compression-level: 0

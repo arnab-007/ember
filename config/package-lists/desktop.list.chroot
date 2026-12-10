@@ -1,0 +1,88 @@
+# Lean KDE Plasma 6 desktop. APT "Recommends" are off (see auto/config),
+# so everything the desktop needs is listed explicitly here.
+
+# --- live system and installer ---
+live-boot
+live-config
+live-config-systemd
+calamares
+calamares-settings-debian
+
+# --- Plasma core (not the full task-kde-desktop meta-package) ---
+kde-plasma-desktop
+plasma-workspace
+plasma-nm
+plasma-pa
+powerdevil
+bluedevil
+kscreen
+kde-config-screenlocker
+kde-config-gtk-style
+breeze
+breeze-gtk-theme
+sddm
+sddm-theme-breeze
+xdg-desktop-portal-kde
+kwin-wayland
+polkit-kde-agent-1
+systemsettings
+
+# --- core apps (small, KDE-native) ---
+dolphin
+konsole
+kate
+ark
+gwenview
+okular
+kde-spectacle
+kcalc
+partitionmanager
+plasma-systemmonitor
+print-manager
+
+# --- app store: Debian repos + Flathub ---
+plasma-discover
+plasma-discover-backend-flatpak
+flatpak
+
+# --- run any other distro's packages (Ubuntu, Fedora, Arch) ---
+distrobox
+podman
+
+# --- browser and media ---
+firefox-esr
+haruna
+ffmpegthumbs
+
+# --- audio, network, printing, hardware ---
+pipewire-audio
+wireplumber
+network-manager
+cups
+sane-utils
+fwupd
+zram-tools
+
+# --- fonts and input ---
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-noto-cjk
+ibus
+
+# --- firmware for common laptops ---
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-amd-graphics
+intel-microcode
+amd64-microcode
+
+# --- basics ---
+sudo
+curl
+ca-certificates
+nano
+unzip
+bash-completion

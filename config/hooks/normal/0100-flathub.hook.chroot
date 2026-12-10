@@ -1,0 +1,6 @@
+#!/bin/sh
+# Add Flathub system-wide so Discover can install Flatpak apps out of the box.
+set -e
+
+flatpak remote-add --if-not-exists --system flathub \
+	https://dl.flathub.org/repo/flathub.flatpakrepo

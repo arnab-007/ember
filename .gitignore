@@ -1,0 +1,19 @@
+# live-build output and work dirs
+*.iso
+*.img
+*.contents
+*.files
+*.packages
+*.hybrid.iso
+build.log
+.build/
+cache/
+chroot/
+binary/
+local/
+config/binary
+config/bootstrap
+config/chroot
+config/common
+config/source
+.DS_Store
