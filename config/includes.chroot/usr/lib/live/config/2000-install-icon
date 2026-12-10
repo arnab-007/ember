@@ -1,0 +1,20 @@
+#!/bin/sh
+# live-config component: put the installer on the live user's desktop.
+# live-config only runs in the live session, so installed systems never
+# get this icon.
+
+. /usr/lib/live/config.sh
+
+LAUNCHER=/usr/share/applications/calamares-install-debian.desktop
+USER_HOME="/home/${LIVE_USERNAME}"
+
+if [ -z "${LIVE_USERNAME}" ] || [ ! -f "${LAUNCHER}" ] || [ ! -d "${USER_HOME}" ]
+then
+	exit 0
+fi
+
+mkdir -p "${USER_HOME}/Desktop"
+cp "${LAUNCHER}" "${USER_HOME}/Desktop/"
+# Plasma only runs desktop-file launchers that are executable
+chmod 755 "${USER_HOME}/Desktop/$(basename "${LAUNCHER}")"
+chown -R "${LIVE_USERNAME}:${LIVE_USERNAME}" "${USER_HOME}/Desktop"
