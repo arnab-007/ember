@@ -5,7 +5,7 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
 ## Decisions (user, 2026-12-11)
 - Base: Debian 13 "trixie" stable, built with live-build (Mint/MX style).
 - Desktop: KDE Plasma 6 (lean set, not task-kde-desktop).
-- Open source; public GitHub repo (not created yet).
+- Open source; public repo https://github.com/arnab-007/project-distro (created 2026-12-11, renamable).
 
 ## Goals
 - Lighter than Ubuntu (measure: idle RAM, ISO size, install size, boot time, same VM).
@@ -20,10 +20,18 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
 
 ## Done
 - Scaffold: auto/config (trixie, amd64, Calamares, no recommends, firmware),
-  package list, Flathub + zram hooks, Actions workflow. Not built yet.
+  package list, Flathub + zram hooks, Actions workflow.
+- First CI build OK 2026-12-10 (run 48633658041, ~20 min): live-image-amd64.hybrid.iso
+  1.8 GB, sha256 b26c1c9f...68b; artifact id 16449388982 expires 2026-12-17.
+  Hooks ran; Calamares, Plasma, SDDM, Firefox installed. Not booted yet.
+  Log note: "No zstd ... using gzip" (add zstd for initramfs).
 
 ## Next
-1. User: pick a name; create GitHub repo (needs OK); first CI build.
+1. Test on lab machine (ssh arnab: Mint 22.3, x86_64 i7-2600, 15 GB, 119 GB free,
+   docker yes, /dev/kvm only via docker --device, no sudo w/o password).
+   Clone at ~/Codes/project-distro there; build in privileged debian:trixie container
+   (log ~/Codes/project-distro-build.log); boot with QEMU+KVM in a container, VNC on
+   localhost, view from Mac via ssh -L. User still to pick a name.
 2. Fix missing packages from first build log; boot ISO in a VM.
 3. Branding (name, logo, wallpaper, SDDM/Plasma theme), welcome app.
 4. Benchmarks vs Ubuntu 24.04 in the same VM.
