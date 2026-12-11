@@ -64,6 +64,11 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   eza without icons, hidden calamares.desktop for the Wayland window icon.
 - Proton Mail desktop times out in the VM only (curl/Firefox fine): real HW test.
 
+- Round 2 (8339a96) verified in VM: boot menu Ember, splash flame+spinner,
+  live welcome page, 'Ember Live User', hostname ember, installer 'Ember' label,
+  firewall Enabled, About Ember 0.1. Pending rebuild: 614cd7b (orange isolinux
+  highlight #AARRGGBB, hide boot text flash). Test harness: keys.sh needed '@'.
+
 ## Next
 1. Verify rebrand build in VM (screens), then Calamares install test in VM
    (BIOS and OVMF Secure Boot). Lab: ssh arnab; build scripts/docker-build.sh;
