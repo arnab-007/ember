@@ -1,0 +1,101 @@
+# Packages that the desktop recommends but that are not pulled in because
+# APT recommends are off (see auto/config). Grouped by what breaks without
+# them; found by comparing every installed package's Recommends with the
+# image and by testing the live system.
+
+# --- networking ---
+wpasupplicant
+dnsmasq-base
+avahi-daemon
+
+# --- installer: filesystems, encryption, LVM ---
+btrfs-progs
+lvm2
+dosfstools
+mtools
+exfatprogs
+ntfs-3g
+eject
+squashfs-tools
+systemd-cryptsetup
+
+# --- desktop basics ---
+xdg-user-dirs
+xdg-utils
+desktop-file-utils
+xdg-desktop-portal-gtk
+xwaylandvideobridge
+libpam-kwallet5
+ksshaskpass
+at-spi2-core
+qt6-virtualkeyboard-plugin
+kwin-x11
+plasma5-integration
+kde-style-breeze-qt5
+qtwayland5
+libcanberra-pulse
+libqca-qt6-plugins
+libnss-systemd
+
+# --- Dolphin, Gwenview, Ark: thumbnails, phones, archives ---
+kio-extras
+kdegraphics-thumbnailers
+qt6-image-formats-plugins
+libmtp-runtime
+usbmuxd
+7zip
+unar
+zip
+
+# --- System Settings modules and Plasma extras ---
+kde-config-sddm
+kde-config-updates
+kinfocenter
+kmenuedit
+plasma-disks
+plasma-welcome
+plasma-browser-integration
+plasma-thunderbolt
+bolt
+switcheroo-control
+power-profiles-daemon
+kdeconnect
+
+# --- software and updates ---
+plasma-discover-backend-fwupd
+fwupd-amd64-signed
+p11-kit
+
+# --- containers: rootless Podman / Distrobox networking ---
+passt
+slirp4netns
+catatonit
+aardvark-dns
+
+# --- audio, graphics, video acceleration ---
+rtkit
+mesa-vulkan-drivers
+va-driver-all
+vdpau-driver-all
+
+# --- printing and scanning (driverless) ---
+cups-browsed
+ipp-usb
+sane-airscan
+system-config-printer-common
+system-config-printer-udev
+
+# --- language, spelling, fonts ---
+qt6-translations-l10n
+network-manager-l10n
+hunspell-en-us
+sonnet6-plugins
+fonts-hack
+fonts-noto-ui-core
+
+# --- security and system ---
+apparmor
+systemd-coredump
+cracklib-runtime
+uuid-runtime
+manpages

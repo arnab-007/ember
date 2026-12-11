@@ -78,6 +78,24 @@ fonts-noto-color-emoji
 fonts-noto-cjk
 ibus
 
+# --- SSH: client, server (disabled by default, see hooks), remote folders,
+#     self-healing tunnels, VPN over SSH ---
+openssh-client
+openssh-server
+sshfs
+autossh
+sshuttle
+
+# --- Wi-Fi tools and firmware ---
+iw
+rfkill
+wireless-regdb
+firmware-brcm80211
+firmware-mediatek
+firmware-libertas
+firmware-ti-connectivity
+firmware-ath9k-htc
+
 # --- firmware for common laptops ---
 firmware-linux-free
 firmware-misc-nonfree

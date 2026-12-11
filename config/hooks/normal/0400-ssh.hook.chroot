@@ -1,0 +1,11 @@
+#!/bin/sh
+# SSH server: installed but off by default (users switch it on when they
+# want remote access), and no host keys in the image, so every installed
+# system generates its own on first boot instead of sharing the image's.
+set -e
+
+systemctl disable ssh.service ssh.socket 2>/dev/null || true
+rm -f /etc/ssh/ssh_host_*
+
+# make sure keys exist before sshd starts, also for an installed system
+systemctl enable ssh-hostkeys.service
