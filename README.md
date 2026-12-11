@@ -30,3 +30,14 @@ sudo lb build
 ## License
 
 To be decided (GPL-3.0-or-later suggested, matching most of the stack).
+
+## Ember tools
+
+- **Tunnels** (`ember-tunnels`, `ember-tunnel`): SSH port forwards, reverse
+  forwards and SOCKS proxies in a few clicks; each runs as a systemd user
+  service, reconnects by itself and can start at login.
+- **Hardened Memory** (`ember-hardened-memory`, `sudo ember-hardened-malloc`):
+  switch GrapheneOS's hardened_malloc on for all programs (Balanced or Strong).
+- **Driver Manager** (`driver-helper`): recommended NVIDIA driver, Secure Boot signing.
+- **Hardware check** (`ember-hwcheck`): PASS/WARN report for a real PC; see
+  [docs/HARDWARE-TEST.md](docs/HARDWARE-TEST.md).

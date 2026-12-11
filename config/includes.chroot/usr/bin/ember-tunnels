@@ -1,0 +1,422 @@
+#!/usr/bin/python3
+"""Tunnels: create, start and stop SSH tunnels with a few clicks.
+
+Tunnels run as systemd user services (see ember_tunnels.py), so they keep
+running after this window is closed and can start at login.
+"""
+
+import shutil
+import subprocess
+import sys
+
+from PyQt6.QtCore import QProcess, Qt, QTimer
+from PyQt6.QtGui import QAction, QColor, QGuiApplication, QIcon, QPainter, QPixmap
+from PyQt6.QtWidgets import (
+    QApplication,
+    QButtonGroup,
+    QCheckBox,
+    QComboBox,
+    QFormLayout,
+    QFrame,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMainWindow,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QRadioButton,
+    QSpinBox,
+    QSplitter,
+    QToolBar,
+    QVBoxLayout,
+    QWidget,
+)
+
+sys.path.insert(0, "/usr/lib/ember/tunnels")
+import ember_tunnels as et
+
+STATE_TEXT = {
+    "running": ("Connected", "#2e9e4f"),
+    "connecting": ("Connecting…", "#d68a18"),
+    "failed": ("Failed: see details below", "#c0392b"),
+    "stopped": ("Stopped", "#7f8c8d"),
+}
+HELP = {
+    "local": "Example: a web app or database that only listens on the server. "
+             "It appears on this computer at <b>localhost:PORT</b>.",
+    "remote": "Example: show a site running on this computer to the server. "
+              "The server can reach it at <b>localhost:PORT</b> (on the server).",
+    "socks": "Set your browser's SOCKS5 proxy to <b>localhost:PORT</b>; "
+             "pages then load through the server, as if you were there.",
+}
+
+
+def dot(colour):
+    """Small filled circle used as the status icon in the tunnel list."""
+    pm = QPixmap(16, 16)
+    pm.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(QColor(colour))
+    p.drawEllipse(3, 3, 10, 10)
+    p.end()
+    return QIcon(pm)
+
+
+def port_box(value=0):
+    s = QSpinBox()
+    s.setRange(1, 65535)
+    s.setValue(value or 1)
+    return s
+
+
+class TunnelsWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Tunnels")
+        self.setWindowIcon(QIcon.fromTheme("network-vpn"))
+        self.resize(900, 580)
+        self.current = None  # name of the tunnel being edited, None = new
+
+        tb = QToolBar()
+        tb.setMovable(False)
+        tb.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        new = QAction(QIcon.fromTheme("list-add"), "New tunnel", self)
+        new.triggered.connect(self.new_tunnel)
+        tb.addAction(new)
+        self.addToolBar(tb)
+
+        self.list = QListWidget()
+        self.list.setMinimumWidth(170)
+        self.list.setMaximumWidth(240)
+        self.list.currentItemChanged.connect(self.select)
+
+        split = QSplitter()
+        split.addWidget(self.list)
+        split.addWidget(self.build_editor())
+        split.setStretchFactor(1, 1)
+        self.setCentralWidget(split)
+
+        self.timer = QTimer(self, interval=2000, timeout=self.refresh_states)
+        self.timer.start()
+        self.reload()
+
+    # --- editor ------------------------------------------------------------
+    def build_editor(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+
+        self.status = QLabel()
+        self.status.setTextFormat(Qt.TextFormat.RichText)
+        v.addWidget(self.status)
+
+        kind_box = QGroupBox("What do you want to do?")
+        kv = QVBoxLayout(kind_box)
+        self.kind_group = QButtonGroup(self)
+        self.kind_buttons = {}
+        for kind, text in et.KINDS.items():
+            b = QRadioButton(text)
+            self.kind_group.addButton(b)
+            self.kind_buttons[kind] = b
+            b.toggled.connect(self.update_form)
+            kv.addWidget(b)
+        self.kind_help = QLabel(wordWrap=True)
+        self.kind_help.setStyleSheet("color: palette(placeholder-text);")
+        kv.addWidget(self.kind_help)
+        v.addWidget(kind_box)
+
+        self.name = QLineEdit(placeholderText="e.g. work-db")
+        self.host = QComboBox(editable=True)
+        self.host.lineEdit().setPlaceholderText("server.example.com, an IP, or a ~/.ssh/config name")
+        self.user = QLineEdit(placeholderText="optional, e.g. arnab")
+        self.ssh_port = port_box(22)
+        self.listen_port = port_box(8080)
+        self.target_host = QLineEdit("localhost")
+        self.target_port = port_box(80)
+        form = QFormLayout()
+        self.listen_label = QLabel()
+        self.target_label = QLabel()
+        self.target_host_label = QLabel()
+        for lbl in (self.listen_label, self.target_label, self.target_host_label):
+            lbl.setAlignment(form.labelAlignment())
+        self.at_login = QCheckBox("Start automatically when I log in")
+        for wdg in (self.name, self.host, self.user, self.target_host):
+            wdg.setMinimumWidth(320)
+            wdg.setMaximumWidth(440)
+        form.addRow("Name", self.name)
+        form.addRow("Server", self.host)
+        form.addRow("User name", self.user)
+        form.addRow("SSH port", self.ssh_port)
+        form.addRow(self.listen_label, self.listen_port)
+        form.addRow(self.target_host_label, self.target_host)
+        form.addRow(self.target_label, self.target_port)
+        form.addRow("", self.at_login)
+        v.addLayout(form)
+
+        for wdg in (self.name, self.user, self.target_host):
+            wdg.textChanged.connect(self.update_preview)
+        self.host.editTextChanged.connect(self.update_preview)
+        for wdg in (self.ssh_port, self.listen_port, self.target_port):
+            wdg.valueChanged.connect(self.update_preview)
+
+        v.addWidget(QLabel("<b>Equivalent command</b> (for terminals and scripts):"))
+        self.preview = QLabel(wordWrap=True)
+        self.preview.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.preview.setFrameShape(QFrame.Shape.StyledPanel)
+        self.preview.setStyleSheet("font-family: monospace; padding: 6px;")
+        v.addWidget(self.preview)
+
+        row = QHBoxLayout()
+        self.save_btn = QPushButton(QIcon.fromTheme("document-save"), "Save")
+        self.toggle_btn = QPushButton()
+        self.test_btn = QPushButton(QIcon.fromTheme("network-connect"), "Test login")
+        self.key_btn = QPushButton(QIcon.fromTheme("dialog-password"), "Set up key login…")
+        self.copy_btn = QPushButton(QIcon.fromTheme("edit-copy"), "Copy ssh command")
+        self.delete_btn = QPushButton(QIcon.fromTheme("edit-delete"), "Delete")
+        self.save_btn.clicked.connect(self.save)
+        self.toggle_btn.clicked.connect(self.toggle)
+        self.test_btn.clicked.connect(self.test_login)
+        self.key_btn.clicked.connect(self.setup_key)
+        self.copy_btn.clicked.connect(self.copy_command)
+        self.delete_btn.clicked.connect(self.delete)
+        for b in (self.save_btn, self.toggle_btn, self.test_btn, self.key_btn, self.copy_btn):
+            row.addWidget(b)
+        row.addStretch()
+        row.addWidget(self.delete_btn)
+        v.addLayout(row)
+
+        self.details = QPlainTextEdit(readOnly=True, maximumBlockCount=200)
+        self.details.setPlaceholderText("Connection messages appear here.")
+        self.details.setMaximumHeight(120)
+        v.addWidget(self.details)
+        return w
+
+    def kind(self):
+        for k, b in self.kind_buttons.items():
+            if b.isChecked():
+                return k
+        return "local"
+
+    def update_form(self):
+        k = self.kind()
+        labels = {
+            "local": ("Port on this computer", "Service host (seen from the server)", "Service port on the server"),
+            "remote": ("Port on the server", "Service host (seen from this computer)", "Service port on this computer"),
+            "socks": ("Proxy port on this computer", "", ""),
+        }[k]
+        self.listen_label.setText(labels[0])
+        self.target_host_label.setText(labels[1])
+        self.target_label.setText(labels[2])
+        socks = k == "socks"
+        for wdg in (self.target_host, self.target_port, self.target_label, self.target_host_label):
+            wdg.setVisible(not socks)
+        self.kind_help.setText(HELP[k].replace("PORT", str(self.listen_port.value())))
+        self.update_preview()
+
+    def form_tunnel(self):
+        return et.Tunnel(
+            name=self.name.text().strip(), kind=self.kind(),
+            host=self.host.currentText().strip(), user=self.user.text().strip(),
+            port=self.ssh_port.value(), listen_port=self.listen_port.value(),
+            target_host=self.target_host.text().strip() or "localhost",
+            target_port=self.target_port.value() if self.kind() != "socks" else 0)
+
+    def update_preview(self):
+        t = self.form_tunnel()
+        self.kind_help.setText(HELP[t.kind].replace("PORT", str(t.listen_port)))
+        if not t.host:
+            self.preview.setText("(fill in the server)")
+        else:
+            self.preview.setText(t.command())
+
+    # --- list ---------------------------------------------------------------
+    def reload(self, select=None):
+        hosts = et.ssh_config_hosts()
+        text = self.host.currentText()
+        self.host.clear()
+        self.host.addItems(hosts)
+        self.host.setEditText(text)
+        self.list.blockSignals(True)
+        self.list.clear()
+        for t in et.load_all():
+            it = QListWidgetItem(t.name)
+            it.setData(Qt.ItemDataRole.UserRole, t.name)
+            it.setToolTip(t.summary())
+            self.list.addItem(it)
+        self.list.blockSignals(False)
+        self.refresh_states()
+        target = select or self.current
+        for i in range(self.list.count()):
+            if self.list.item(i).data(Qt.ItemDataRole.UserRole) == target:
+                self.list.setCurrentRow(i)
+                return
+        if self.list.count():
+            self.list.setCurrentRow(0)
+        else:
+            self.new_tunnel()
+
+    def refresh_states(self):
+        for i in range(self.list.count()):
+            it = self.list.item(i)
+            s = et.state(it.data(Qt.ItemDataRole.UserRole))
+            it.setIcon(dot(STATE_TEXT[s][1]))
+            it.setToolTip(f"{STATE_TEXT[s][0]}")
+        self.update_status()
+
+    def update_status(self):
+        if self.current is None:
+            self.status.setText("<h3>New tunnel</h3>")
+            self.toggle_btn.setEnabled(False)
+            self.toggle_btn.setText("Start")
+            self.delete_btn.setEnabled(False)
+            return
+        s = et.state(self.current)
+        text, colour = STATE_TEXT[s]
+        self.status.setText(f"<h3>{self.current} &nbsp;<span style='color:{colour}'>● {text}</span></h3>")
+        running = s in ("running", "connecting")
+        self.toggle_btn.setEnabled(True)
+        self.toggle_btn.setIcon(QIcon.fromTheme("media-playback-stop" if running else "media-playback-start"))
+        self.toggle_btn.setText("Stop" if running else "Start")
+        self.delete_btn.setEnabled(True)
+        if s == "failed":
+            self.details.setPlainText(et.log(self.current, 12))
+
+    def select(self, item, _prev=None):
+        if not item:
+            return
+        t = et.load(item.data(Qt.ItemDataRole.UserRole))
+        if not t:
+            return
+        self.current = t.name
+        self.name.setText(t.name)
+        self.name.setReadOnly(True)
+        self.kind_buttons[t.kind].setChecked(True)
+        self.host.setEditText(t.host)
+        self.user.setText(t.user)
+        self.ssh_port.setValue(t.port)
+        self.listen_port.setValue(t.listen_port)
+        self.target_host.setText(t.target_host)
+        self.target_port.setValue(t.target_port or 1)
+        self.at_login.setChecked(et.is_enabled(t.name))
+        self.details.clear()
+        self.update_form()
+        self.update_status()
+
+    def new_tunnel(self):
+        self.current = None
+        self.list.clearSelection()
+        self.name.setReadOnly(False)
+        self.name.clear()
+        self.kind_buttons["local"].setChecked(True)
+        self.host.setEditText("")
+        self.user.clear()
+        self.ssh_port.setValue(22)
+        self.listen_port.setValue(8080)
+        self.target_host.setText("localhost")
+        self.target_port.setValue(80)
+        self.at_login.setChecked(False)
+        self.details.clear()
+        self.update_form()
+        self.update_status()
+        self.name.setFocus()
+
+    # --- actions ------------------------------------------------------------
+    def save(self):
+        t = self.form_tunnel()
+        if self.current is None and et.load(t.name):
+            QMessageBox.warning(self, "Tunnels", f"A tunnel named “{t.name}” already exists.")
+            return False
+        try:
+            et.save(t)
+        except ValueError as e:
+            QMessageBox.warning(self, "Tunnels", "Please check:\n\n• " + str(e).replace("; ", "\n• "))
+            return False
+        et.systemctl("enable" if self.at_login.isChecked() else "disable", t.name)
+        self.current = t.name
+        self.reload(select=t.name)
+        return True
+
+    def toggle(self):
+        if self.current is None:
+            return
+        if et.is_active(self.current):
+            et.systemctl("stop", self.current)
+        else:
+            if not self.save():
+                return
+            ok, out = et.systemctl("start", self.current)
+            if not ok:
+                self.details.setPlainText(out)
+        self.update_status()
+
+    def delete(self):
+        if self.current and QMessageBox.question(
+                self, "Tunnels", f"Delete the tunnel “{self.current}”?") == QMessageBox.StandardButton.Yes:
+            et.remove(self.current)
+            self.current = None
+            self.reload()
+
+    def copy_command(self):
+        QGuiApplication.clipboard().setText(self.form_tunnel().command())
+        self.details.setPlainText("Copied: " + self.form_tunnel().command())
+
+    def test_login(self):
+        t = self.form_tunnel()
+        if not t.host:
+            return
+        self.details.setPlainText(f"Testing login to {t.destination()}…")
+        self.test_btn.setEnabled(False)
+        proc = QProcess(self)
+        proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+
+        def done(code, _status):
+            out = bytes(proc.readAll()).decode(errors="replace").strip()
+            self.test_btn.setEnabled(True)
+            if code == 0:
+                self.details.setPlainText(f"✓ Login to {t.destination()} works without a password. Ready.")
+            elif "Permission denied" in out:
+                self.details.setPlainText(
+                    "✕ The server asks for a password. Tunnels run in the background and need key "
+                    "login: click “Set up key login…” (you type the server password once).\n\n" + out)
+            else:
+                self.details.setPlainText(f"✕ Could not log in (exit {code}):\n{out}")
+
+        proc.finished.connect(done)
+        cmd = et.test_command(t)
+        proc.start(cmd[0], cmd[1:])
+
+    def setup_key(self):
+        t = self.form_tunnel()
+        if not t.host:
+            QMessageBox.information(self, "Tunnels", "Fill in the server first.")
+            return
+        try:
+            cmd = et.copy_id_command(t)
+        except subprocess.CalledProcessError as e:
+            QMessageBox.warning(self, "Tunnels", f"Could not create an SSH key: {e}")
+            return
+        term = shutil.which("konsole")
+        if not term:
+            QMessageBox.information(self, "Tunnels", "Run this in a terminal:\n\n" + " ".join(cmd))
+            return
+        self.details.setPlainText("A terminal opened: type the server password there once. "
+                                  "Then click “Test login”.")
+        subprocess.Popen([term, "--hold", "-e", *cmd])
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName("Tunnels")
+    app.setDesktopFileName("org.ember.tunnels")
+    w = TunnelsWindow()
+    w.show()
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,131 @@
+#!/usr/bin/python3
+"""ember-tunnel: SSH tunnels that stay up (the Tunnels app does the same with a window).
+
+  ember-tunnel add NAME SERVER --local  PORT:[HOST:]SERVICE_PORT  [--ssh-port N] [--start] [--at-login]
+  ember-tunnel add NAME SERVER --remote PORT:[HOST:]LOCAL_PORT    ...
+  ember-tunnel add NAME SERVER --socks  PORT                      ...
+  ember-tunnel list
+  ember-tunnel start|stop|restart|status|log|command|remove NAME
+  ember-tunnel at-login NAME on|off
+
+SERVER is [user@]host or a Host alias from ~/.ssh/config.
+  --local 8080:80          localhost:8080 here opens port 80 on the server
+  --local 5433:db:5432     localhost:5433 here opens db:5432 as seen from the server
+  --remote 9000:3000       port 9000 on the server opens port 3000 on this computer
+  --socks 1080             SOCKS proxy on localhost:1080 through the server
+Logging in must work without a password: run `ember-tunnel key SERVER` once.
+"""
+
+import argparse
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/ember/tunnels")
+import ember_tunnels as et
+
+DOTS = {"running": "●", "connecting": "◐", "failed": "✕", "stopped": "○"}
+
+
+def parse_forward(spec, kind):
+    parts = spec.split(":")
+    try:
+        if kind == "socks":
+            if len(parts) != 1:
+                raise ValueError
+            return int(parts[0]), "localhost", 0
+        if len(parts) == 2:
+            return int(parts[0]), "localhost", int(parts[1])
+        if len(parts) == 3:
+            return int(parts[0]), parts[1], int(parts[2])
+    except ValueError:
+        pass
+    sys.exit(f"ember-tunnel: cannot read '{spec}' (see ember-tunnel --help)")
+
+
+def split_server(server):
+    user, _, host = server.rpartition("@")
+    return user, host
+
+
+def need(name):
+    t = et.load(name)
+    if not t:
+        sys.exit(f"ember-tunnel: no tunnel named '{name}' (ember-tunnel list)")
+    return t
+
+
+def main():
+    p = argparse.ArgumentParser(prog="ember-tunnel", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("add", help="create a tunnel")
+    a.add_argument("name")
+    a.add_argument("server")
+    g = a.add_mutually_exclusive_group(required=True)
+    g.add_argument("--local", metavar="PORT:[HOST:]PORT")
+    g.add_argument("--remote", metavar="PORT:[HOST:]PORT")
+    g.add_argument("--socks", metavar="PORT")
+    a.add_argument("--ssh-port", type=int, default=22)
+    a.add_argument("--start", action="store_true", help="start it now")
+    a.add_argument("--at-login", action="store_true", help="start it at every login")
+    sub.add_parser("list", help="show all tunnels")
+    for c in ("start", "stop", "restart", "status", "log", "command", "remove"):
+        sub.add_parser(c).add_argument("name")
+    al = sub.add_parser("at-login", help="start a tunnel at login or not")
+    al.add_argument("name")
+    al.add_argument("state", choices=["on", "off"])
+    k = sub.add_parser("key", help="set up password-less login to a server (asks its password once)")
+    k.add_argument("server")
+    k.add_argument("--ssh-port", type=int, default=22)
+    args = p.parse_args()
+
+    if args.cmd == "add":
+        kind = "local" if args.local else "remote" if args.remote else "socks"
+        listen, thost, tport = parse_forward(args.local or args.remote or args.socks, kind)
+        user, host = split_server(args.server)
+        t = et.Tunnel(args.name, kind, host, user, args.ssh_port, listen, thost, tport)
+        if et.load(t.name):
+            sys.exit(f"ember-tunnel: '{t.name}' exists; remove it first")
+        try:
+            et.save(t)
+        except ValueError as e:
+            sys.exit(f"ember-tunnel: {e}")
+        print(f"added {t.name}: {t.summary()}")
+        if args.at_login:
+            et.systemctl("enable", t.name)
+        if args.start:
+            ok, out = et.systemctl("start", t.name)
+            print("started" if ok else out)
+    elif args.cmd == "list":
+        tunnels = et.load_all()
+        if not tunnels:
+            print("no tunnels yet: ember-tunnel add --help")
+        for t in tunnels:
+            s = et.state(t.name)
+            login = " [at login]" if et.is_enabled(t.name) else ""
+            print(f"{DOTS[s]} {t.name:<16} {s:<10} {t.summary()}{login}")
+    elif args.cmd == "key":
+        user, host = split_server(args.server)
+        t = et.Tunnel("key", "socks", host, user, args.ssh_port, 1)
+        sys.exit(subprocess.call(et.copy_id_command(t)))
+    else:
+        t = need(args.name)
+        if args.cmd in ("start", "stop", "restart"):
+            ok, out = et.systemctl(args.cmd, t.name)
+            print(f"{args.cmd}: {et.state(t.name)}" if ok else out)
+        elif args.cmd == "status":
+            print(f"{t.name}: {et.state(t.name)}; {t.summary()}")
+        elif args.cmd == "log":
+            print(et.log(t.name))
+        elif args.cmd == "command":
+            print(t.command())
+        elif args.cmd == "remove":
+            et.remove(t.name)
+            print(f"removed {t.name}")
+        elif args.cmd == "at-login":
+            et.systemctl("enable" if args.state == "on" else "disable", t.name)
+            print(f"{t.name}: start at login {args.state}")
+
+
+if __name__ == "__main__":
+    main()

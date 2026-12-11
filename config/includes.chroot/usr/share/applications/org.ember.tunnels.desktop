@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tunnels
+GenericName=SSH tunnels
+Comment=Open server ports here, share local ports, or browse through a server, over SSH
+Exec=ember-tunnels
+Icon=network-vpn
+Categories=Network;System;Qt;
+Keywords=ssh;tunnel;port;forward;socks;proxy;remote;

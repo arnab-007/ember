@@ -23,3 +23,6 @@ openssl
 plymouth
 plymouth-themes
 plymouth-label
+
+# Tunnels app (ember-tunnels)
+python3-pyqt6

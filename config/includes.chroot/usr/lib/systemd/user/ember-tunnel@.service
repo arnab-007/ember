@@ -1,0 +1,25 @@
+# One SSH tunnel made with the Tunnels app or `ember-tunnel`.
+# Settings: ~/.config/ember/tunnels/%i.conf
+[Unit]
+Description=SSH tunnel %i
+Documentation=man:ssh(1)
+After=network-online.target
+# keep retrying for as long as it takes (offline for hours, suspended laptop)
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=%h/.config/ember/tunnels/%i.conf
+# systemd restarts ssh whenever it exits, so the unit state is the real
+# connection state. ServerAlive makes ssh exit when the connection is dead
+# (sleep, network change); ExitOnForwardFailure when the port is taken;
+# BatchMode: never wait for a password prompt.
+ExecStart=/usr/bin/ssh -N -T \
+	-o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+	-o ExitOnForwardFailure=yes -o BatchMode=yes \
+	-o StrictHostKeyChecking=accept-new \
+	$SSH_ARGS $SSH_DEST
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

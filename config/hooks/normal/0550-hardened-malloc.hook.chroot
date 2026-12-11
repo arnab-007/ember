@@ -1,0 +1,43 @@
+#!/bin/sh
+# GrapheneOS hardened_malloc, pinned to one commit and checked against its
+# SHA-256. Both upstream presets are built: "light" (balanced) and "default"
+# (strongest). Nothing uses them until the user turns the switch on
+# (ember-hardened-malloc / "Hardened Memory" in the app menu).
+# The compiler is installed only for this build and removed afterwards.
+set -e
+
+HM_COMMIT=d84693b1e0cf48f1308d672da9824205a967d97b
+HM_SHA256=307c773e26d37c85277cfc04c5bc9c8d56731818cbdab9e862fb19b8ab9a0f47
+
+before=$(mktemp); after=$(mktemp)
+dpkg-query -W -f='${Package}\n' | sort > "$before"
+apt-get install -y --no-install-recommends gcc g++ make libc6-dev
+dpkg-query -W -f='${Package}\n' | sort > "$after"
+
+tmp=$(mktemp -d)
+curl -fsSL -o "$tmp/hm.tar.gz" \
+	"https://github.com/GrapheneOS/hardened_malloc/archive/${HM_COMMIT}.tar.gz"
+echo "${HM_SHA256}  $tmp/hm.tar.gz" | sha256sum -c -
+tar -xzf "$tmp/hm.tar.gz" -C "$tmp" --strip-components=1
+# CONFIG_CXX_ALLOCATOR=false: leave C++ new/delete to libstdc++, which calls
+# whatever malloc the program uses. Firefox has its own allocator built in; with
+# hardened_malloc's C++ operators, Firefox freed its own memory through
+# hardened_malloc ("invalid free") and its media process crashed (tested in the
+# Ember VM). Every malloc/free still goes through hardened_malloc; only the
+# extra size check on C++ sized delete is lost.
+for v in default light; do
+	make -C "$tmp" -j"$(nproc)" VARIANT=$v CONFIG_CXX_ALLOCATOR=false
+done
+# /usr/lib, not a multiarch or local path: AppArmor profiles and systemd
+# sandboxing allow mapping libraries from there (see upstream README)
+install -m 0644 "$tmp/out/libhardened_malloc.so" /usr/lib/libhardened_malloc.so
+install -m 0644 "$tmp/out-light/libhardened_malloc-light.so" /usr/lib/libhardened_malloc-light.so
+install -d /usr/share/doc/hardened-malloc
+install -m 0644 "$tmp/LICENSE" /usr/share/doc/hardened-malloc/LICENSE
+echo "$HM_COMMIT" > /usr/share/doc/hardened-malloc/COMMIT
+rm -rf "$tmp"
+
+# remove exactly the packages this hook added
+added=$(comm -13 "$before" "$after" | tr '\n' ' ')
+[ -n "$added" ] && apt-get purge -y $added
+rm -f "$before" "$after"

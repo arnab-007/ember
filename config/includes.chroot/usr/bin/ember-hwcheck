@@ -1,0 +1,100 @@
+#!/bin/sh
+# ember-hwcheck: check how well this computer works with Ember.
+# Writes a report to ~/ember-hwcheck-<date>.txt and prints it. Nothing is sent
+# anywhere; the report leaves out MAC addresses and serial numbers, so it is
+# safe to attach to a bug report.
+#
+# Run it from the live USB, and again after installing.
+
+out="${HOME}/ember-hwcheck-$(date +%Y%m%d-%H%M).txt"
+ok()   { printf '  PASS  %s\n' "$*"; }
+bad()  { printf '  WARN  %s\n' "$*"; }
+info() { printf '  info  %s\n' "$*"; }
+head_() { printf '\n== %s\n' "$*"; }
+has()  { command -v "$1" >/dev/null 2>&1; }
+
+{
+printf 'Ember hardware check, %s\n' "$(date -R)"
+. /etc/os-release 2>/dev/null; printf '%s, kernel %s\n' "${PRETTY_NAME:-?}" "$(uname -r)"
+grep -q 'boot=live' /proc/cmdline && printf 'Running from the live USB\n' || printf 'Installed system\n'
+
+head_ "Computer"
+info "model: $(cat /sys/class/dmi/id/sys_vendor 2>/dev/null) $(cat /sys/class/dmi/id/product_name 2>/dev/null)"
+info "CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ *//')"
+info "RAM: $(awk '/MemTotal/ {printf "%.1f GB", $2/1048576}' /proc/meminfo)"
+if [ -d /sys/firmware/efi ]; then
+	info "firmware: UEFI"
+	sb=$(mokutil --sb-state 2>/dev/null | head -1)
+	info "Secure Boot: ${sb:-unknown}"
+else
+	info "firmware: BIOS/legacy"
+fi
+
+head_ "Graphics"
+lspci -nnk 2>/dev/null | awk '/VGA|3D|Display/ {dev=$0; getline; getline; print dev " | " $0}' | while read -r l; do
+	case "$l" in
+	*"Kernel driver in use"*) ok "$(echo "$l" | sed 's/^[0-9a-f:.]* //')" ;;
+	*) bad "no driver: $(echo "$l" | sed 's/^[0-9a-f:.]* //')" ;;
+	esac
+done
+if lspci 2>/dev/null | grep -qi nvidia; then
+	if lsmod | grep -q '^nvidia '; then ok "NVIDIA driver loaded"
+	else info "NVIDIA card: $(nvidia-detect 2>/dev/null | grep -A1 -i 'recommended' | tail -1 | sed 's/^ *//') (install with Driver Manager)"; fi
+fi
+[ -n "$WAYLAND_DISPLAY" ] && info "session: Wayland" || info "session: ${XDG_SESSION_TYPE:-unknown}"
+has kscreen-doctor && kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/ {name=$3} /Modes:/ {next} /enabled/ {print "display " name " enabled"}' | while read -r l; do info "$l"; done
+
+head_ "Network"
+if has nmcli; then
+	nmcli -t -f DEVICE,TYPE,STATE device 2>/dev/null | while IFS=: read -r dev type state; do
+		case "$type" in
+		wifi) [ "$state" = unavailable ] && bad "Wi-Fi $dev: unavailable (driver or firmware?)" || ok "Wi-Fi $dev: $state" ;;
+		ethernet) ok "Ethernet $dev: $state" ;;
+		esac
+	done
+	nmcli -t -f TYPE device 2>/dev/null | grep -qx wifi || {
+		# PCI class 0280 = wireless network controller (Ethernet is 0200)
+		if lspci -n 2>/dev/null | awk '$2 ~ /^0280/' | grep -q . || lsusb 2>/dev/null | grep -qiE 'wireless|wlan|802\.11'; then
+			bad "Wi-Fi hardware found but no Wi-Fi device: missing driver/firmware"
+		else info "no Wi-Fi hardware found"; fi
+	}
+fi
+if rfkill list 2>/dev/null | grep -q 'Hard blocked: yes'; then bad "a radio is hard-blocked (hardware switch or Fn key)"; fi
+if ping -c1 -W3 deb.debian.org >/dev/null 2>&1; then ok "internet reachable"; else bad "internet not reachable"; fi
+
+head_ "Bluetooth"
+if [ -d /sys/class/bluetooth ] && [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ]; then
+	ok "Bluetooth adapter present"
+else info "no Bluetooth adapter"; fi
+
+head_ "Sound"
+if has wpctl; then
+	sinks=$(wpctl status 2>/dev/null | sed -n '/Sinks:/,/Sources:/p' | grep -c '[0-9]\.')
+	srcs=$(wpctl status 2>/dev/null | sed -n '/Sources:/,/Filters:/p' | grep -c '[0-9]\.')
+	[ "$sinks" -gt 0 ] && ok "$sinks output(s)" || bad "no sound output found"
+	[ "$srcs" -gt 0 ] && ok "$srcs input(s) (microphone)" || info "no microphone found"
+fi
+
+head_ "Camera, input, power"
+ls /dev/video* >/dev/null 2>&1 && ok "camera device present" || info "no camera found"
+grep -qi touchpad /proc/bus/input/devices && ok "touchpad detected"
+grep -qi touchscreen /proc/bus/input/devices && ok "touchscreen detected"
+if ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then
+	b=$(ls -d /sys/class/power_supply/BAT* | head -1)
+	ok "battery: $(cat "$b/capacity" 2>/dev/null)% $(cat "$b/status" 2>/dev/null)"
+fi
+grep -q mem /sys/power/state && ok "sleep (suspend) supported: $(cat /sys/power/mem_sleep 2>/dev/null)" || bad "suspend not supported"
+[ -d /sys/class/backlight ] && [ -n "$(ls /sys/class/backlight)" ] && ok "screen brightness control"
+
+head_ "Problems logged since boot"
+fw=$(journalctl -k -b --no-pager 2>/dev/null | grep -iE 'firmware: failed to load|direct firmware load .* failed' | sed 's/.*\(failed to load\|Direct firmware load for\) *//' | sort -u)
+if [ -n "$fw" ]; then echo "$fw" | while read -r l; do bad "missing firmware: $l"; done
+else ok "no missing firmware"; fi
+failed=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')
+[ -n "$failed" ] && bad "failed services: $failed" || ok "no failed services"
+info "boot: $(systemd-analyze 2>/dev/null | head -1 | sed 's/Startup finished in //')"
+} 2>/dev/null > "$out"
+printf '\nSummary: %s PASS, %s WARN\n' "$(grep -c '  PASS  ' "$out")" "$(grep -c '  WARN  ' "$out")" >> "$out"
+cat "$out"
+
+printf '\nReport saved to %s\n' "$out"

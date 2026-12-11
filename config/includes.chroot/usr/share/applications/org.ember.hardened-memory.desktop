@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hardened Memory
+GenericName=Memory protection
+Comment=Turn on GrapheneOS's hardened memory allocator for all programs
+Exec=ember-hardened-memory
+Icon=security-high
+Categories=System;Settings;Security;
+Keywords=security;malloc;hardened;grapheneos;exploit;

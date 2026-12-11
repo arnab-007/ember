@@ -1,0 +1,69 @@
+#!/bin/sh
+# ember-hardened-malloc: switch GrapheneOS hardened_malloc on or off for the
+# whole system (every newly started program uses it).
+#
+#   ember-hardened-malloc status
+#   ember-hardened-malloc enable [light|strong]   (default: light)
+#   ember-hardened-malloc disable
+#
+# light  = upstream "light" preset: most protections, small slowdown
+# strong = upstream "default" preset: all protections, slower, more memory
+# If something misbehaves: disable, or remove /etc/ld.so.preload as root.
+set -e
+
+PRELOAD=/etc/ld.so.preload
+SYSCTL=/etc/sysctl.d/91-hardened-malloc.conf
+LIGHT=/usr/lib/libhardened_malloc-light.so
+STRONG=/usr/lib/libhardened_malloc.so
+
+current() {
+	if [ -f "$PRELOAD" ] && grep -qx "$STRONG" "$PRELOAD"; then echo strong
+	elif [ -f "$PRELOAD" ] && grep -qx "$LIGHT" "$PRELOAD"; then echo light
+	else echo off; fi
+}
+
+# drop our lines, keep anything else the admin put there
+strip_ours() {
+	[ -f "$PRELOAD" ] || return 0
+	grep -vx -e "$LIGHT" -e "$STRONG" "$PRELOAD" > "$PRELOAD.new" || true
+	if [ -s "$PRELOAD.new" ]; then mv "$PRELOAD.new" "$PRELOAD"
+	else rm -f "$PRELOAD.new" "$PRELOAD"; fi
+}
+
+need_root() {
+	[ "$(id -u)" = 0 ] || { echo "run as root: sudo ember-hardened-malloc $*" >&2; exit 1; }
+}
+
+case "${1:-status}" in
+status)
+	current
+	;;
+enable)
+	need_root "$@"
+	mode=${2:-light}
+	case "$mode" in
+	light) lib=$LIGHT ;;
+	strong) lib=$STRONG ;;
+	*) echo "unknown mode: $mode (light or strong)" >&2; exit 2 ;;
+	esac
+	[ -f "$lib" ] || { echo "missing $lib" >&2; exit 1; }
+	# make sure the library loads before every program on the system uses it
+	LD_PRELOAD="$lib" /bin/true || { echo "$lib failed to load; not enabled" >&2; exit 1; }
+	# hardened_malloc needs many more memory mappings than glibc's malloc
+	echo "vm.max_map_count = 1048576" > "$SYSCTL"
+	sysctl -q -p "$SYSCTL"
+	strip_ours
+	echo "$lib" >> "$PRELOAD"
+	echo "enabled ($mode): new programs use it; restart to cover everything"
+	;;
+disable)
+	need_root "$@"
+	strip_ours
+	rm -f "$SYSCTL"
+	echo "disabled: restart to return every program to the standard allocator"
+	;;
+*)
+	sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+	exit 2
+	;;
+esac

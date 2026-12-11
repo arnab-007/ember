@@ -1,0 +1,31 @@
+#!/bin/sh
+# "Hardened Memory": turn GrapheneOS hardened_malloc on or off (front end to
+# /usr/sbin/ember-hardened-malloc, which runs as root through pkexec).
+TITLE="Hardened Memory"
+ICON=security-high
+TOOL=/usr/sbin/ember-hardened-malloc
+
+cur=$("$TOOL" status)
+on() { [ "$cur" = "$1" ] && echo on || echo off; }
+
+choice=$(kdialog --title "$TITLE" --icon "$ICON" \
+	--radiolist "<p><b>Hardened memory allocator</b> (from GrapheneOS)</p>
+<p>Makes many memory-corruption attacks on apps fail by checking every
+memory allocation. Applies to all programs after a restart.</p>
+<p>Currently: <b>$cur</b></p>" \
+	off "Off (standard allocator, fastest)" "$(on off)" \
+	light "Balanced (recommended: most protections, small slowdown)" "$(on light)" \
+	strong "Strong (all protections, slower and uses more memory)" "$(on strong)") || exit 0
+
+[ "$choice" = "$cur" ] && exit 0
+
+if [ "$choice" = off ]; then
+	out=$(pkexec "$TOOL" disable 2>&1)
+else
+	out=$(pkexec "$TOOL" enable "$choice" 2>&1)
+fi || { kdialog --title "$TITLE" --error "Could not change the setting:\n\n$out"; exit 1; }
+
+if kdialog --title "$TITLE" --yesno "Done. Restart now so every program uses the new setting?" \
+	--yes-label "Restart now" --no-label "Later"; then
+	qdbus6 org.kde.Shutdown /Shutdown org.kde.Shutdown.logoutAndReboot 2>/dev/null || systemctl reboot
+fi
