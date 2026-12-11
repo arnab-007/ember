@@ -1,0 +1,11 @@
+# --- calendar: Merkuro (KDE, syncs Google/Nextcloud/CalDAV; events also in
+#     the Plasma clock) with Akonadi on SQLite instead of MariaDB ---
+merkuro
+akonadi-backend-sqlite
+
+# --- weather: KWeather app + Plasma weather widget (and other widgets) ---
+kweather
+plasma-widgets-addons
+
+# --- camera ---
+kamoso
