@@ -20,7 +20,7 @@ jobs:
           apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso \
             grub-efi-amd64-bin grub-pc-bin mtools dosfstools \
-            syslinux syslinux-common isolinux ca-certificates git
+            syslinux syslinux-common isolinux ca-certificates git apt-utils zstd
 
       - uses: actions/checkout@v4
 

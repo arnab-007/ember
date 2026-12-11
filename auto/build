@@ -1,4 +1,12 @@
 #!/bin/sh
-set -e
+# Run lb build, keep a log, and return lb's exit status (not tee's).
 
-lb build noauto "${@}" 2>&1 | tee build.log
+status_file=$(mktemp)
+{
+	status=0
+	lb build noauto "${@}" 2>&1 || status=$?
+	echo "${status}" > "${status_file}"
+} | tee build.log
+status=$(cat "${status_file}")
+rm -f "${status_file}"
+exit "${status:-1}"

@@ -16,7 +16,7 @@ docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie sh -c "
 	apt-get update -qq
 	apt-get install -y -qq --no-install-recommends live-build debootstrap \
 		squashfs-tools xorriso grub-efi-amd64-bin grub-pc-bin mtools \
-		dosfstools syslinux syslinux-common isolinux ca-certificates zstd >/dev/null
+		dosfstools syslinux syslinux-common isolinux ca-certificates zstd apt-utils >/dev/null
 	$CLEAN
 	lb config
 	status=0
