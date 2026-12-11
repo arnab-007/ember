@@ -1,0 +1,18 @@
+#!/bin/sh
+# Ember colours and title in the ISO's boot menus (the background image is
+# config/bootloaders/splash.svg). Runs on the ISO tree (binary stage).
+set -e
+
+[ -d binary ] && cd binary
+
+# isolinux (BIOS): orange highlight instead of live-build's blue
+if [ -f isolinux/stdmenu.cfg ]; then
+	sed -i 's/#76a1d0ff/#d65418ff/g' isolinux/stdmenu.cfg
+fi
+
+# GRUB (UEFI)
+t=boot/grub/live-theme/theme.txt
+if [ -f "$t" ]; then
+	sed -i -e 's/^title-text: .*/title-text: ""/' \
+		-e 's/selected_item_color *= *"#ffffff"/selected_item_color = "#ee8a50"/' "$t"
+fi

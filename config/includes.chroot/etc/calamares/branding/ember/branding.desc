@@ -13,9 +13,9 @@ strings:
     shortVersion:        0.1
     versionedName:       Ember 0.1
     shortVersionedName:  Ember 0.1
-    # Kept as "Debian": it names the EFI folder (EFI/debian), which Debian's
-    # Secure Boot-signed GRUB expects, and the boot menu entry.
-    bootloaderEntryName: Debian
+    # Shown in the installer and boot menu. The EFI folder stays EFI/debian
+    # (modules/bootloader.conf), which Debian's signed GRUB expects.
+    bootloaderEntryName: Ember
     productUrl:          https://github.com/arnab-007/project-distro
     supportUrl:          https://github.com/arnab-007/project-distro/issues
     knownIssuesUrl:      https://github.com/arnab-007/project-distro/issues
