@@ -1,0 +1,11 @@
+# Stability: third-party repositories may only provide their own package.
+# Warp's repository is pinned below every Debian repository (priority 1:
+# never installed or upgraded automatically), except for warp-terminal.
+
+Package: *
+Pin: origin releases.warp.dev
+Pin-Priority: 1
+
+Package: warp-terminal
+Pin: origin releases.warp.dev
+Pin-Priority: 500

@@ -1,0 +1,12 @@
+[Unit]
+Description=Set up Btrfs snapshots of the root filesystem
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/etc/snapper/configs/root
+RequiresMountsFor=/
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/project-distro/setup-snapper
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+#!/bin/sh
+# On an installed system with a Btrfs root, create the snapper config for /.
+# Debian's snapper then takes a snapshot before and after every APT run
+# (/etc/apt/apt.conf.d/80snapper); Btrfs Assistant restores them.
+set -e
+
+[ "$(findmnt -n -o FSTYPE /)" = "btrfs" ] || exit 0
+[ -f /etc/snapper/configs/root ] && exit 0
+
+snapper --no-dbus -c root create-config /
+
+# keep a bounded number of snapshots: no hourly timeline, last 10 APT
+# pre/post pairs, cleaned up daily
+snapper --no-dbus -c root set-config \
+	TIMELINE_CREATE=no NUMBER_CLEANUP=yes NUMBER_LIMIT=10 \
+	NUMBER_LIMIT_IMPORTANT=5
+systemctl enable --now snapper-cleanup.timer

@@ -15,3 +15,7 @@ unattended-upgrades
 apparmor-profiles
 apparmor-profiles-extra
 kde-config-flatpak
+
+# --- stability: Btrfs snapshots before/after every update, rollback GUI ---
+snapper
+btrfs-assistant
