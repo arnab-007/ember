@@ -7,7 +7,11 @@ Wants=network-online.target
 After=network-online.target
 
 [Service]
-Type=oneshot
+# exec, not oneshot: a oneshot unit holds back multi-user.target (and so
+# graphical.target) for the whole download; this one runs in the background.
+Type=exec
+Nice=10
+IOSchedulingClass=idle
 ExecStart=/usr/lib/ember/install-third-party
 TimeoutStartSec=30min
 

@@ -26,11 +26,14 @@ else
 	echo 'SHELL=/bin/zsh' >> /etc/default/useradd
 fi
 
-# users created by the Calamares installer
-if [ -f /etc/calamares/modules/users.conf ]; then
-	if grep -q '^userShell:' /etc/calamares/modules/users.conf; then
-		sed -i 's|^userShell:.*|userShell: /bin/zsh|' /etc/calamares/modules/users.conf
-	else
-		echo 'userShell: /bin/zsh' >> /etc/calamares/modules/users.conf
+# users created by the Calamares installer. Calamares 3.3 reads the shell
+# from "user: shell:"; the old top-level "userShell:" key is ignored.
+f=/etc/calamares/modules/users.conf
+if [ -f "$f" ]; then
+	sed -i '/^userShell:/d' "$f"
+	if grep -q '^user:' "$f"; then
+		echo "users.conf already has a user: block; set its shell by hand" >&2
+		exit 1
 	fi
+	printf 'user:\n    shell: /bin/zsh\n' >> "$f"
 fi

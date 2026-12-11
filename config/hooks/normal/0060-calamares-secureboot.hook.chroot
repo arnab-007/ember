@@ -11,3 +11,11 @@ f=/usr/share/calamares/helpers/calamares-bootloader-config
 grep -q 'apt-get -y install grub-efi$' "$f"
 sed -i 's/apt-get -y install grub-efi$/apt-get -y install grub-efi grub-efi-amd64-signed shim-signed/' "$f"
 grep -q 'install grub-efi grub-efi-amd64-signed shim-signed' "$f"
+
+# The installer removes calamares-settings-debian from the new system, which
+# restores the upstream "Install System" launcher. Remove calamares as well,
+# so installed systems do not offer to install themselves again.
+p=/etc/calamares/modules/packages.conf
+grep -q "^      - 'calamares-settings-debian'$" "$p"
+sed -i "s/^      - 'calamares-settings-debian'$/&\\n      - 'calamares'/" "$p"
+grep -q "^      - 'calamares'$" "$p"
