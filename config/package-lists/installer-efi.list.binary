@@ -1,0 +1,12 @@
+# ISO package pool, UEFI boot (one APT transaction per list file: grub-pc
+# and grub-efi-amd64 conflict, so they live in separate lists). The Debian
+# Calamares settings add the live medium as an APT source during the
+# install and install the bootloader from it, so offline installs work.
+grub-efi
+grub-efi-amd64
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+shim-helpers-amd64-signed
+efibootmgr
+mokutil

@@ -1,0 +1,4 @@
+# ISO package pool: installed by the Calamares bootloader step when the
+# target system is encrypted.
+cryptsetup-initramfs
+keyutils
