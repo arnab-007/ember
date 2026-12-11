@@ -37,6 +37,23 @@ then
 	printf '[Desktop Entry]\nHidden=true\n' > "${USER_HOME}/.config/autostart/calamares-desktop-icon.desktop"
 fi
 
+# Window icon for the installer: under Wayland KWin finds a window's icon
+# through the desktop file named after its app id ("calamares"). Debian's
+# calamares-settings-debian diverts /usr/share/applications/calamares.desktop
+# and undoes that diversion when the installer removes it from the new
+# system, which fails if another file sits at that path. So write a hidden
+# entry to /usr/local/share/applications (searched first) and only here, in
+# the live session: the installer copies the squashfs, not this file.
+mkdir -p /usr/local/share/applications
+cat > /usr/local/share/applications/calamares.desktop << EOF2
+[Desktop Entry]
+Type=Application
+Name=Install Ember
+Exec=calamares-install-debian
+Icon=ember-logo
+NoDisplay=true
+EOF2
+
 # Plasma Welcome: show its live page (with the "Install Ember" button)
 # instead of the first-run tour. The config keys alone do not switch the
 # page; the --live-environment option does, so stop the KDE daemon module
