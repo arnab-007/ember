@@ -20,9 +20,9 @@ ID=ember
 ID_LIKE=debian
 LOGO=ember-logo
 ANSI_COLOR="38;2;214;84;24"
-HOME_URL="https://github.com/arnab-007/project-distro"
-SUPPORT_URL="https://github.com/arnab-007/project-distro/issues"
-BUG_REPORT_URL="https://github.com/arnab-007/project-distro/issues"
+HOME_URL="https://github.com/arnab-007/ember"
+SUPPORT_URL="https://github.com/arnab-007/ember/issues"
+BUG_REPORT_URL="https://github.com/arnab-007/ember/issues"
 EOF2
 # live-build has already diverted /etc/os-release (to *.debootstrap) and
 # made it a plain file with IMAGE_ID/BUILD_ID added; keep those two lines.

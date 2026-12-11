@@ -16,10 +16,10 @@ strings:
     # Shown in the installer and boot menu. The EFI folder stays EFI/debian
     # (modules/bootloader.conf), which Debian's signed GRUB expects.
     bootloaderEntryName: Ember
-    productUrl:          https://github.com/arnab-007/project-distro
-    supportUrl:          https://github.com/arnab-007/project-distro/issues
-    knownIssuesUrl:      https://github.com/arnab-007/project-distro/issues
-    releaseNotesUrl:     https://github.com/arnab-007/project-distro
+    productUrl:          https://github.com/arnab-007/ember
+    supportUrl:          https://github.com/arnab-007/ember/issues
+    knownIssuesUrl:      https://github.com/arnab-007/ember/issues
+    releaseNotesUrl:     https://github.com/arnab-007/ember
 sidebar: widget
 navigation: widget
 images:

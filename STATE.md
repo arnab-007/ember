@@ -5,7 +5,7 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
 ## Decisions (user, 2026-12-11)
 - Base: Debian 13 "trixie" stable, built with live-build (Mint/MX style).
 - Desktop: KDE Plasma 6 (lean set, not task-kde-desktop).
-- Open source; public repo https://github.com/arnab-007/project-distro (created 2026-12-11, renamable).
+- Open source; public repo https://github.com/arnab-007/ember (created 2026-12-11, renamable).
 
 ## More decisions (user, 2026-12-11)
 - SSH preinstalled (client+server); server OFF by default; per-machine host keys.
