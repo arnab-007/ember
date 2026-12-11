@@ -68,6 +68,8 @@ network-manager
 cups
 sane-utils
 fwupd
+# keeps the clock right over the network (only a Recommends of systemd)
+systemd-timesyncd
 zram-tools
 
 # --- fonts and input ---
