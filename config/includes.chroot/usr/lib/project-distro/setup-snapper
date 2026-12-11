@@ -5,6 +5,15 @@
 set -e
 
 [ "$(findmnt -n -o FSTYPE /)" = "btrfs" ] || exit 0
+
+# Virtual machine disks and container storage are rewritten in place all
+# the time; copy-on-write makes them slow and fragmented on Btrfs. Mark
+# their (still empty) directories NOCOW; new files inherit it.
+for dir in /var/lib/libvirt/images /var/lib/containers/storage; do
+	mkdir -p "$dir"
+	chattr +C "$dir" 2>/dev/null || true
+done
+
 [ -f /etc/snapper/configs/root ] && exit 0
 
 snapper --no-dbus -c root create-config /

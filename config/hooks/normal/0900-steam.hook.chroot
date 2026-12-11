@@ -1,0 +1,12 @@
+#!/bin/sh
+# Steam (Debian contrib) with 32-bit graphics drivers, which Steam and
+# Proton need, and Feral's gamemode. Valve's Steam Subscriber Agreement is
+# shown by Steam itself on first launch; this hook accepts nothing.
+set -e
+
+dpkg --add-architecture i386
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+	steam-installer \
+	libgl1-mesa-dri:i386 libglx-mesa0:i386 mesa-vulkan-drivers:i386 \
+	gamemode
