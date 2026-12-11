@@ -5,9 +5,10 @@ set -e
 
 [ -d binary ] && cd binary
 
-# isolinux (BIOS): orange highlight instead of live-build's blue
+# isolinux (BIOS): orange highlight instead of live-build's blue.
+# vesamenu colours are #AARRGGBB (alpha first).
 if [ -f isolinux/stdmenu.cfg ]; then
-	sed -i 's/#76a1d0ff/#d65418ff/g' isolinux/stdmenu.cfg
+	sed -i 's/#76a1d0ff/#e0d65418/g' isolinux/stdmenu.cfg
 fi
 
 # GRUB (UEFI)
