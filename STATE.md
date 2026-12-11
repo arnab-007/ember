@@ -87,8 +87,10 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   ember-shots.sh ends by locking the screen: unlock (sudo loginctl unlock-session 1) before typing.
 
 ## Next
-1. Verify rebrand build in VM (screens), then Calamares install test in VM
-   (BIOS and OVMF Secure Boot). Lab: ssh arnab; build scripts/docker-build.sh;
+1. Ask user to approve push of a61fe16 + 074817a + STATE commits; then reset lab repo to origin.
+   Rebuild ISO on lab with 074817a; quick BIOS install (~/distro-vm/install.sh go, post.sh,
+   hdboot.sh): check user shell /bin/zsh, no calamares pkg/launcher, firstboot not blocking.
+   Then trim ISO under 2 GB. Lab: ssh arnab; build scripts/docker-build.sh (log BUILD_EXIT);
    VM container distro-vm (QEMU, VNC 5900, /vm/mon, /vm/ser, run.sh/vrun.sh).
 2. Real-hardware test (Wi-Fi, NVIDIA, Proton Mail, sleep).
 3. SSH tunnel GUI, hardened_malloc switch, CI smoke boot, benchmarks.
