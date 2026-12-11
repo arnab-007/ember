@@ -73,10 +73,18 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   switch (CXX_ALLOCATOR=false for Firefox), ember-hwcheck + docs/HARDWARE-TEST.md. ISO
   built and verified in VM. Repo renamed to github.com/arnab-007/ember (pushed ecd1331).
 
-- IN PROGRESS: lab rebuild of ecd1331 (new repo links), started 2026-12-11 ~23:25.
-  Check: ssh arnab 'tail -3 ~/Codes/project-distro-build.log; ls -la ~/Codes/project-distro/*.iso'.
-  Then boot (distro-vm container cmd in transcript/STATE lab notes; ~/distro-vm/boot.sh,
-  login.sh, ember-shots.sh) and confirm About page + installer show github.com/arnab-007/ember.
+- ecd1331 ISO verified 2026-12-12: About page + installer footer links = github.com/arnab-007/ember,
+  no old links, 0 failed units. ISO now 2.72 GB (>2 GB GitHub limit; squashfs 2.5 GB incl.
+  Steam i386 libs; initrd 143 MB) -> must trim.
+- 2026-12-12 install tests on ISO with a61fe16 (lab): BIOS and OVMF Secure Boot installs PASS
+  (LUKS1+btrfs, GRUB asks passphrase once, SDDM login works, 0 failed units, firewall/AppArmor on,
+  Warp+VS Code installed by firstboot; UEFI ESP has shimx64/grubx64/mmx64, mokutil SecureBoot enabled).
+- Fixed after test, NOT yet rebuilt/verified: 074817a (user shell zsh via user.shell; remove calamares
+  from installs; firstboot unit Type=exec, was blocking graphical.target 2m17s).
+- a61fe16 + 074817a NOT pushed (lab has a61fe16 as 74d4783; reset lab to origin after push).
+- Lab VM: ~/distro-vm/vm.sh FW(bios|uefi) BOOT(cd|hd) [new]; disks disk-$FW.qcow2; uefi = OVMF
+  ms.fd (Secure Boot). Test user: Ember Tester / tester / ember-test, pass emberpass1.
+  ember-shots.sh ends by locking the screen: unlock (sudo loginctl unlock-session 1) before typing.
 
 ## Next
 1. Verify rebrand build in VM (screens), then Calamares install test in VM
