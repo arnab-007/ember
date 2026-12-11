@@ -1,0 +1,32 @@
+#!/bin/bash
+# Root part of Driver Manager, run through pkexec. Only installs the NVIDIA
+# driver packages listed below; anything else is refused.
+set -eu
+
+ALLOWED="nvidia-driver nvidia-tesla-535-driver nvidia-open-kernel-dkms"
+MOK_PUB=/var/lib/dkms/mok.pub
+
+case "${1:-}" in
+install)
+	pkg="${2:-}"
+	case " $ALLOWED " in *" $pkg "*) ;; *) echo "refused: $pkg" >&2; exit 2 ;; esac
+	export DEBIAN_FRONTEND=noninteractive
+	apt-get update
+	apt-get install -y linux-headers-amd64 firmware-misc-nonfree "$pkg"
+	;;
+mok-enrolled)
+	[ -f "$MOK_PUB" ] && mokutil --test-key "$MOK_PUB" 2>&1 | grep -q "is already enrolled"
+	;;
+mok-import)
+	# password on stdin; hashed here so it never appears in the process list
+	IFS= read -r pw
+	hash=$(mktemp)
+	trap 'rm -f "$hash"' EXIT
+	printf '%s' "$pw" | openssl passwd -6 -stdin > "$hash"
+	mokutil --import "$MOK_PUB" --hash-file "$hash"
+	;;
+*)
+	echo "usage: $0 install <package> | mok-enrolled | mok-import" >&2
+	exit 2
+	;;
+esac

@@ -10,3 +10,11 @@ plasma-widgets-addons
 # --- camera ---
 kamoso
 fonts-inter
+
+# --- Driver Manager (NVIDIA): detection, dialogs, Secure Boot keys ---
+nvidia-detect
+kdialog
+pciutils
+mokutil
+libnotify-bin
+openssl

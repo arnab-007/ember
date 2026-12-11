@@ -1,0 +1,88 @@
+#!/bin/bash
+# Driver Manager: installs the recommended NVIDIA driver.
+#   driver-helper          interactive
+#   driver-helper --check  at login: offer the driver once if it is missing
+set -u
+
+ROOT_HELPER=/usr/lib/project-distro/driver-helper-root
+TITLE="Driver Manager"
+MARKER="${XDG_STATE_HOME:-$HOME/.local/state}/project-distro/driver-check-done"
+
+nvidia_gpus() {
+	lspci -nn 2>/dev/null | grep -E '\[(0300|0302|0380)\]' | grep -i '\[10de:'
+}
+
+recommended_package() {
+	# nvidia-detect prints: "It is recommended to install the" / "    <pkg>"
+	nvidia-detect 2>/dev/null | awk '/recommended to install the/ {getline; gsub(/ /, ""); print; exit}'
+}
+
+is_installed() {
+	dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"
+}
+
+live_session() { grep -qw 'boot=live' /proc/cmdline; }
+
+if [ "${1:-}" = "--check" ]; then
+	[ -e "$MARKER" ] && exit 0
+	nvidia_gpus >/dev/null || exit 0
+	live_session && exit 0
+	pkg=$(recommended_package)
+	[ -n "$pkg" ] && ! is_installed "$pkg" || exit 0
+	mkdir -p "$(dirname "$MARKER")" && touch "$MARKER"
+	action=$(notify-send --app-name="$TITLE" --icon=video-display \
+		--action=open="Open Driver Manager" --wait \
+		"NVIDIA graphics card found" \
+		"Install the recommended NVIDIA driver for better performance and games.")
+	[ "$action" = "open" ] && exec "$0"
+	exit 0
+fi
+
+if live_session; then
+	kdialog --title "$TITLE" --sorry "Drivers can only be installed on an installed system. Install the OS first, then open Driver Manager."
+	exit 0
+fi
+
+gpus=$(nvidia_gpus)
+if [ -z "$gpus" ]; then
+	kdialog --title "$TITLE" --msgbox "No NVIDIA graphics card was found. Intel and AMD graphics work out of the box and need no extra driver."
+	exit 0
+fi
+
+pkg=$(recommended_package)
+if [ -z "$pkg" ]; then
+	kdialog --title "$TITLE" --sorry "Your NVIDIA card was found, but no driver in this OS supports it. It keeps using the open-source nouveau driver.\n\n$gpus"
+	exit 0
+fi
+
+if is_installed "$pkg"; then
+	kdialog --title "$TITLE" --msgbox "The recommended driver ($pkg) is already installed."
+	exit 0
+fi
+
+kdialog --title "$TITLE" --yesno "NVIDIA graphics card found:\n$gpus\n\nRecommended driver: $pkg\n\nInstall it now? This downloads about 300 MB and needs an internet connection." || exit 0
+
+secure_boot=no
+mokutil --sb-state 2>/dev/null | grep -q "SecureBoot enabled" && secure_boot=yes
+
+if ! pkexec "$ROOT_HELPER" install "$pkg"; then
+	kdialog --title "$TITLE" --error "The driver could not be installed. Check your internet connection and try again. Your system is unchanged and keeps using the open-source driver."
+	exit 1
+fi
+
+if [ "$secure_boot" = yes ] && ! pkexec "$ROOT_HELPER" mok-enrolled; then
+	kdialog --title "$TITLE" --msgbox "Secure Boot is on, so the driver must be approved once at the next restart.\n\nNext, choose a one-time password (at least 8 characters). After restarting, a blue screen appears: choose \"Enroll MOK\", then \"Continue\", \"Yes\", type this password, and \"Reboot\"."
+	while :; do
+		pw=$(kdialog --title "$TITLE" --password "One-time password for the next restart:") || exit 0
+		pw2=$(kdialog --title "$TITLE" --password "Type the password again:") || exit 0
+		[ "$pw" = "$pw2" ] && [ ${#pw} -ge 8 ] && break
+		kdialog --title "$TITLE" --sorry "The passwords did not match or were shorter than 8 characters."
+	done
+	printf '%s\n' "$pw" | pkexec "$ROOT_HELPER" mok-import || {
+		kdialog --title "$TITLE" --error "Could not prepare the Secure Boot approval."
+		exit 1
+	}
+fi
+
+kdialog --title "$TITLE" --yesno "The NVIDIA driver is installed. Restart now to start using it?" && systemctl reboot
+exit 0

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Driver Manager
+GenericName=Graphics drivers
+Comment=Install the recommended NVIDIA graphics driver
+Exec=driver-helper
+Icon=video-display
+Categories=System;Settings;HardwareSettings;
+Keywords=nvidia;driver;graphics;gpu;

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Driver check
+Comment=Offer the NVIDIA driver once if a card is found without it
+Exec=driver-helper --check
+NoDisplay=true
+X-KDE-autostart-phase=2
