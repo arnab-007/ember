@@ -10,7 +10,9 @@ A lightweight, beginner-friendly Linux distribution based on **Debian 13 "trixie
 
 The ISO is built by GitHub Actions on every push (see `.github/workflows/build-iso.yml`) and attached as a workflow artifact.
 
-To build locally you need a Debian 13 machine or VM (root required):
+To build on any Linux machine with Docker: `scripts/docker-build.sh` (add `--purge` for a fully clean build).
+
+To build directly on a Debian 13 machine or VM (root required):
 
 ```sh
 sudo apt install live-build

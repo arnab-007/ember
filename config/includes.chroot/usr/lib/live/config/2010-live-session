@@ -1,0 +1,33 @@
+#!/bin/sh
+# live-config component: settings for the live session only (live-config
+# never runs on an installed system).
+# - no automatic screen locking: there is no password to remember
+# - no Discover update notifier: a live system cannot be updated anyway,
+#   and it saves memory
+
+. /usr/lib/live/config.sh
+
+USER_HOME="/home/${LIVE_USERNAME}"
+
+if [ -z "${LIVE_USERNAME}" ] || [ ! -d "${USER_HOME}" ]
+then
+	exit 0
+fi
+
+mkdir -p "${USER_HOME}/.config/autostart"
+
+cat > "${USER_HOME}/.config/kscreenlockerrc" << EOF2
+[Daemon]
+Autolock=false
+LockOnResume=false
+EOF2
+
+if [ -f /etc/xdg/autostart/org.kde.discover.notifier.desktop ]
+then
+	cat > "${USER_HOME}/.config/autostart/org.kde.discover.notifier.desktop" << EOF2
+[Desktop Entry]
+Hidden=true
+EOF2
+fi
+
+chown -R "${LIVE_USERNAME}:${LIVE_USERNAME}" "${USER_HOME}/.config"
