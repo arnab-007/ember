@@ -1,10 +1,12 @@
 #!/bin/sh
 # Ember branding on top of Debian 13.
 # Package-owned files are replaced through dpkg-divert, so upgrades of
-# base-files etc. install Debian's version beside ours instead of over it.
+# base-files install Debian's version beside ours (*.debian) instead of over
+# it. --no-rename: base-files is Essential, so its file is overwritten in
+# place rather than moved away for a moment.
 set -e
 
-divert() { dpkg-divert --quiet --local --rename --add --divert "$1.debian" "$1"; }
+divert() { dpkg-divert --quiet --local --no-rename --add --divert "$1.debian" "$1"; }
 
 # --- system identity: os-release, issue -----------------------------------
 divert /usr/lib/os-release
@@ -22,11 +24,12 @@ HOME_URL="https://github.com/arnab-007/project-distro"
 SUPPORT_URL="https://github.com/arnab-007/project-distro/issues"
 BUG_REPORT_URL="https://github.com/arnab-007/project-distro/issues"
 EOF2
-# /etc/os-release is normally a symlink to the file above
-if [ ! -L /etc/os-release ]; then
-	divert /etc/os-release
-	ln -s ../usr/lib/os-release /etc/os-release
-fi
+# live-build has already diverted /etc/os-release (to *.debootstrap) and
+# made it a plain file with IMAGE_ID/BUILD_ID added; keep those two lines.
+extra=$(grep -E '^(IMAGE_ID|BUILD_ID)=' /etc/os-release || true)
+rm -f /etc/os-release
+cp /usr/lib/os-release /etc/os-release
+[ -n "$extra" ] && printf '%s\n' "$extra" >> /etc/os-release
 
 for f in /etc/issue /etc/issue.net; do
 	divert "$f"
