@@ -30,4 +30,16 @@ Hidden=true
 EOF2
 fi
 
+# Debian's own installer-icon autostart (fails; 2000-install-icon does it)
+if [ -f /etc/xdg/autostart/calamares-desktop-icon.desktop ]
+then
+	printf '[Desktop Entry]\nHidden=true\n' > "${USER_HOME}/.config/autostart/calamares-desktop-icon.desktop"
+fi
+
+# Plasma Welcome is for the first login of an installed system
+cat > "${USER_HOME}/.config/plasma-welcomerc" << EOF2
+[General]
+ShouldShow=false
+EOF2
+
 chown -R "${LIVE_USERNAME}:${LIVE_USERNAME}" "${USER_HOME}/.config"

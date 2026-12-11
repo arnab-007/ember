@@ -11,8 +11,12 @@ curl -fsSL -o "$tmp/omz.tar.gz" \
 	"https://github.com/ohmyzsh/ohmyzsh/archive/${OMZ_COMMIT}.tar.gz"
 echo "${OMZ_SHA256}  $tmp/omz.tar.gz" | sha256sum -c -
 mkdir -p /usr/share/oh-my-zsh
-tar -xzf "$tmp/omz.tar.gz" -C /usr/share/oh-my-zsh --strip-components=1
+tar -xzf "$tmp/omz.tar.gz" -C /usr/share/oh-my-zsh --strip-components=1 --no-same-permissions
 rm -rf "$tmp"
+# root-owned, not group/world-writable: otherwise zsh's compaudit warns
+# about insecure directories in every new terminal and skips completions
+chown -R root:root /usr/share/oh-my-zsh
+chmod -R go-w /usr/share/oh-my-zsh
 
 # default shell for users created by adduser/useradd (live user, installer)
 sed -i 's|^#\?DSHELL=.*|DSHELL=/bin/zsh|' /etc/adduser.conf

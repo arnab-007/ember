@@ -24,7 +24,6 @@ xdg-user-dirs
 xdg-utils
 desktop-file-utils
 xdg-desktop-portal-gtk
-xwaylandvideobridge
 libpam-kwallet5
 ksshaskpass
 at-spi2-core

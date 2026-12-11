@@ -1,0 +1,7 @@
+#!/bin/sh
+# Mark /etc and /var as up to date with /usr. Otherwise systemd's
+# ConditionNeedsUpdate units (ldconfig.service, ~10 s) run on every live
+# boot and on the first boot of every install.
+set -e
+ldconfig
+touch /etc/.updated /var/.updated
