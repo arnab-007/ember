@@ -29,7 +29,15 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   only a Recommends of live-config). Fixed (24b17cc: user-setup, live-tools,
   keyboard-configuration, locales, iproute2) + zstd (02e6584). Rebuilt on lab:
   boots to Plasma desktop (screens in ~/Codes/project-distro-screens). Pushed.
-- Open issues seen: no installer icon on desktop; network tray icon may show
+- 2026-12-11 lab: earlier lab ISOs were broken by chown -R of the work tree
+  (cache got uid-1000 files, setgid lost, unlock failed). Fixed with
+  scripts/docker-build.sh (only chowns outputs) + lb clean --purge (d85ca00).
+  Clean ISO: idle RAM 1327 MB (VM 4 GB), boot 12.7 s, 1.86 GB ISO; lock/unlock
+  verified (LockedHint yes->no); Calamares opens; Discover loads Debian apps;
+  Flathub remote reachable. Screens: ~/Codes/project-distro-screens/ui-v2.
+- Open: Discover "Update Issue" popup in live session (check details);
+  no visual identity yet (stock Breeze); measure Ubuntu 24.04 in same VM.
+- Old open issues seen: no installer icon on desktop; network tray icon may show
   disconnected; 12-hour US clock (locale default); boot menu waits for Enter;
   Debian/live-build branding in boot menu.
 
