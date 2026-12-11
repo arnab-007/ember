@@ -69,6 +69,10 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   firewall Enabled, About Ember 0.1. Pending rebuild: 614cd7b (orange isolinux
   highlight #AARRGGBB, hide boot text flash). Test harness: keys.sh needed '@'.
 
+- b218168 (2026-12-11): Tunnels app/CLI (systemd user units, plain ssh), hardened_malloc
+  switch (CXX_ALLOCATOR=false for Firefox), ember-hwcheck + docs/HARDWARE-TEST.md. ISO
+  built and verified in VM. Repo renamed to github.com/arnab-007/ember (pushed ecd1331).
+
 ## Next
 1. Verify rebrand build in VM (screens), then Calamares install test in VM
    (BIOS and OVMF Secure Boot). Lab: ssh arnab; build scripts/docker-build.sh;
