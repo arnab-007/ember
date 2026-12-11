@@ -73,6 +73,11 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   switch (CXX_ALLOCATOR=false for Firefox), ember-hwcheck + docs/HARDWARE-TEST.md. ISO
   built and verified in VM. Repo renamed to github.com/arnab-007/ember (pushed ecd1331).
 
+- IN PROGRESS: lab rebuild of ecd1331 (new repo links), started 2026-12-11 ~23:25.
+  Check: ssh arnab 'tail -3 ~/Codes/project-distro-build.log; ls -la ~/Codes/project-distro/*.iso'.
+  Then boot (distro-vm container cmd in transcript/STATE lab notes; ~/distro-vm/boot.sh,
+  login.sh, ember-shots.sh) and confirm About page + installer show github.com/arnab-007/ember.
+
 ## Next
 1. Verify rebrand build in VM (screens), then Calamares install test in VM
    (BIOS and OVMF Secure Boot). Lab: ssh arnab; build scripts/docker-build.sh;
