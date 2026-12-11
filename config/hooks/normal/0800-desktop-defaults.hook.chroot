@@ -1,0 +1,19 @@
+#!/bin/sh
+# System-wide Plasma defaults for new users: our look-and-feel package
+# (top menu bar + dock layout), macOS-style window buttons on the left,
+# Inter as the UI font.
+set -e
+
+kw() { kwriteconfig6 --file "/etc/xdg/$1" --group "$2" --key "$3" "$4"; }
+
+kw kdeglobals KDE LookAndFeelPackage org.projectdistro.desktop
+
+kw kwinrc org.kde.kdecoration2 ButtonsOnLeft XIA
+kw kwinrc org.kde.kdecoration2 ButtonsOnRight ""
+
+UI="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+kw kdeglobals General font "$UI"
+kw kdeglobals General menuFont "$UI"
+kw kdeglobals General toolBarFont "$UI"
+kw kdeglobals General smallestReadableFont "Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+kw kdeglobals WM activeFont "Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"

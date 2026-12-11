@@ -4,14 +4,19 @@
 # the work tree (chroot/, cache/) must keep root ownership, because the
 # base system is restored from cache/ on the next build.
 #
-# usage: scripts/docker-build.sh [--purge]
+# usage: [BUILD_CPUS=4] scripts/docker-build.sh [--purge]
+# BUILD_CPUS limits the CPU cores the build may use (default: all), useful
+# on shared machines.
 set -e
 
 cd "$(dirname "$0")/.."
 CLEAN="lb clean"
 [ "$1" = "--purge" ] && CLEAN="lb clean --purge"
 
-docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie sh -c "
+CPU_LIMIT=""
+[ -n "${BUILD_CPUS}" ] && CPU_LIMIT="--cpus=${BUILD_CPUS}"
+
+docker run --rm --privileged ${CPU_LIMIT} -v "$PWD":/work -w /work debian:trixie sh -c "
 	set -e
 	apt-get update -qq
 	apt-get install -y -qq --no-install-recommends live-build debootstrap \

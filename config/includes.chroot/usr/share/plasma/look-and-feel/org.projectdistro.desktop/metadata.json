@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "ProjectDistro" } ],
+        "Category": "",
+        "Description": "Breeze with a top menu bar and a centred dock",
+        "Id": "org.projectdistro.desktop",
+        "License": "GPL-2.0+",
+        "Name": "ProjectDistro",
+        "Version": "0.1",
+        "Website": "https://github.com/arnab-007/project-distro"
+    },
+    "X-Plasma-APIVersion": "2"
+}
