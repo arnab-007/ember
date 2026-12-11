@@ -1,0 +1,26 @@
+# --- office: LibreOffice with KDE/Qt6 integration and Breeze icons, plus
+#     fonts metric-compatible with Calibri/Cambria/Arial/Times (so Microsoft
+#     Office documents keep their layout) ---
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-draw
+libreoffice-kf6
+libreoffice-qt6
+libreoffice-plasma
+libreoffice-style-breeze
+fonts-crosextra-carlito
+fonts-crosextra-caladea
+fonts-liberation
+
+# --- PDF: rearrange/merge/split pages; handwrite, annotate and sign ---
+pdfarranger
+xournalpp
+
+# --- images: photo editing, vector graphics ---
+gimp
+inkscape
+
+# --- media: video and audio editing ---
+kdenlive
+audacity

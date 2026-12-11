@@ -1,0 +1,10 @@
+#!/bin/sh
+# Install third-party apps whose licences do not allow bundling them in the
+# ISO, from their official repositories (pinned in
+# /etc/apt/preferences.d/90-third-party). Exits non-zero, so the service
+# runs again on the next boot, if any of them could not be installed.
+set -e
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y warp-terminal code
+mkdir -p /var/lib/project-distro
+touch /var/lib/project-distro/third-party-installed

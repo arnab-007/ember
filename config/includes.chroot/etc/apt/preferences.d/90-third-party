@@ -9,3 +9,11 @@ Pin-Priority: 1
 Package: warp-terminal
 Pin: origin releases.warp.dev
 Pin-Priority: 500
+
+Package: *
+Pin: origin packages.microsoft.com
+Pin-Priority: 1
+
+Package: code
+Pin: origin packages.microsoft.com
+Pin-Priority: 500

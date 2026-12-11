@@ -1,14 +1,14 @@
 [Unit]
-Description=Install the Warp terminal from its official repository
+Description=Install Warp and Visual Studio Code from their official repositories
 # installed systems only; retried on every boot until it succeeds
 ConditionKernelCommandLine=!boot=live
-ConditionPathExists=!/var/lib/project-distro/warp-installed
+ConditionPathExists=!/var/lib/project-distro/third-party-installed
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/lib/project-distro/install-warp
+ExecStart=/usr/lib/project-distro/install-third-party
 TimeoutStartSec=30min
 
 [Install]
