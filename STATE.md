@@ -1,4 +1,4 @@
-# STATE: custom Linux distro (working name: ProjectDistro)
+# STATE: custom Linux distro — name chosen: Ember (2026-12-11; ID `ember`)
 
 Started 2026-12-11. Folder: ~/Codes/project-distro.
 
@@ -59,7 +59,7 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
    docker yes, /dev/kvm only via docker --device, no sudo w/o password).
    Clone at ~/Codes/project-distro there; build in privileged debian:trixie container
    (log ~/Codes/project-distro-build.log); boot with QEMU+KVM in a container, VNC on
-   localhost, view from Mac via ssh -L. User still to pick a name.
+   localhost, view from Mac via ssh -L. Name: Ember (no Linux distro clash found 2026-12-11).
 2. Fix missing packages from first build log; boot ISO in a VM.
 3. Branding (name, logo, wallpaper, SDDM/Plasma theme), welcome app.
 4. Benchmarks vs Ubuntu 24.04 in the same VM.

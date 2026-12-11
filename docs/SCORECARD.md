@@ -1,6 +1,6 @@
-# Scorecard: ProjectDistro vs Ubuntu, Linux Mint and Windows 11
+# Scorecard: Ember vs Ubuntu, Linux Mint and Windows 11
 
-ProjectDistro entries without a build number describe the configuration in this repository and are verified in the next build.
+Ember entries without a build number describe the configuration in this repository and are verified in the next build.
 
 Goal: beat Ubuntu 24.04, Linux Mint 22 and Windows 11 wherever the OS itself
 decides the outcome, and say plainly where it cannot.
@@ -12,7 +12,7 @@ every system, idle for 5 minutes after login, unless a row says otherwise.
 
 ## Speed and size
 
-| Metric | ProjectDistro | Ubuntu 24.04 | Mint 22 | Windows 11 |
+| Metric | Ember | Ubuntu 24.04 | Mint 22 | Windows 11 |
 |---|---|---|---|---|
 | ISO / installer size | 1.86 GB (0.1 dev build) | TBD | TBD | TBD |
 | Idle RAM after login, live session | 1,327 MB (0.1 dev build) | TBD | TBD | n/a |
@@ -22,7 +22,7 @@ every system, idle for 5 minutes after login, unless a row says otherwise.
 
 ## Security and privacy defaults
 
-| Default | ProjectDistro | Ubuntu | Mint | Windows 11 |
+| Default | Ember | Ubuntu | Mint | Windows 11 |
 |---|---|---|---|---|
 | Full-disk encryption ticked in installer | planned: on | to check | to check | to check |
 | Firewall blocks incoming by default | yes (firewalld) | to check | to check | to check |
@@ -38,7 +38,7 @@ Comparison columns are filled in only after checking fresh installs of each syst
 
 ## Apps
 
-| | ProjectDistro | Ubuntu | Mint | Windows 11 |
+| | Ember | Ubuntu | Mint | Windows 11 |
 |---|---|---|---|---|
 | Native repository | Debian 13 | Ubuntu | Ubuntu | Microsoft Store |
 | Flathub in the app store | yes | no (Snap) | yes | n/a |
@@ -48,7 +48,7 @@ Comparison columns are filled in only after checking fresh installs of each syst
 
 ## Ease of use (timed tasks, to measure)
 
-| Task | ProjectDistro | Ubuntu | Mint | Windows 11 |
+| Task | Ember | Ubuntu | Mint | Windows 11 |
 |---|---|---|---|---|
 | Install from USB to desktop | TBD | TBD | TBD | TBD |
 | Connect to Wi-Fi | TBD | TBD | TBD | TBD |

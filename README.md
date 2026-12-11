@@ -1,4 +1,4 @@
-# ProjectDistro (working name)
+# Ember
 
 A lightweight, beginner-friendly Linux distribution based on **Debian 13 "trixie"** with **KDE Plasma 6**.
 

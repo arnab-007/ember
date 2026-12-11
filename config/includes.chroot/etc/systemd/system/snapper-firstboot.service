@@ -6,7 +6,7 @@ RequiresMountsFor=/
 
 [Service]
 Type=oneshot
-ExecStart=/usr/lib/project-distro/setup-snapper
+ExecStart=/usr/lib/ember/setup-snapper
 
 [Install]
 WantedBy=multi-user.target

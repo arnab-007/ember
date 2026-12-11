@@ -1,0 +1,78 @@
+#!/bin/sh
+# Ember branding on top of Debian 13.
+# Package-owned files are replaced through dpkg-divert, so upgrades of
+# base-files etc. install Debian's version beside ours instead of over it.
+set -e
+
+divert() { dpkg-divert --quiet --local --rename --add --divert "$1.debian" "$1"; }
+
+# --- system identity: os-release, issue -----------------------------------
+divert /usr/lib/os-release
+cat > /usr/lib/os-release << 'EOF2'
+PRETTY_NAME="Ember 0.1"
+NAME="Ember"
+VERSION_ID="0.1"
+VERSION="0.1"
+VERSION_CODENAME=trixie
+ID=ember
+ID_LIKE=debian
+LOGO=ember-logo
+ANSI_COLOR="38;2;214;84;24"
+HOME_URL="https://github.com/arnab-007/project-distro"
+SUPPORT_URL="https://github.com/arnab-007/project-distro/issues"
+BUG_REPORT_URL="https://github.com/arnab-007/project-distro/issues"
+EOF2
+# /etc/os-release is normally a symlink to the file above
+if [ ! -L /etc/os-release ]; then
+	divert /etc/os-release
+	ln -s ../usr/lib/os-release /etc/os-release
+fi
+
+for f in /etc/issue /etc/issue.net; do
+	divert "$f"
+done
+printf 'Ember 0.1 \\n \\l\n\n' > /etc/issue
+printf 'Ember 0.1\n' > /etc/issue.net
+
+# --- installer (Calamares) ------------------------------------------------
+sed -i 's/^branding: .*/branding: ember/' /etc/calamares/settings.conf
+d=/usr/share/applications/calamares-install-debian.desktop
+if [ -f "$d" ]; then
+	sed -i -e 's/^Name=.*/Name=Install Ember/' -e '/^Name\[/d' \
+		-e 's/^Icon=.*/Icon=ember-logo/' "$d"
+fi
+
+# --- colours: Breeze Light with an ember-orange accent --------------------
+# Accent #D65418 (white text on it: 4.0:1), hover #EE8A50, links #B8410F.
+sed -e 's/61,174,233/214,84,24/g' -e 's/41,128,185/184,65,15/g' \
+	-e 's/29,153,243/238,138,80/g' -e 's/147,206,233/238,138,80/g' \
+	-e 's/^Name=.*/Name=Ember Light/' -e '/^Name\[/d' \
+	-e 's/^ColorScheme=.*/ColorScheme=EmberLight/' \
+	/usr/share/color-schemes/BreezeLight.colors > /usr/share/color-schemes/EmberLight.colors
+# Apps read colours from kdeglobals; seed the system-wide default with them
+# (every group except [General], which kdeglobals already has).
+mkdir -p /etc/xdg
+awk '/^\[/{keep = ($0 != "[General]")} keep' /usr/share/color-schemes/EmberLight.colors >> /etc/xdg/kdeglobals
+kwriteconfig6 --file /etc/xdg/kdeglobals --group General --key ColorScheme EmberLight
+kwriteconfig6 --file /etc/xdg/kdeglobals --group General --key AccentColor "214,84,24"
+
+# --- boot splash (Plymouth) ------------------------------------------------
+if [ -d /usr/share/plymouth/themes/spinner ]; then
+	t=/usr/share/plymouth/themes/ember
+	mkdir -p "$t"
+	cp -n /usr/share/plymouth/themes/spinner/*.png "$t"/
+	cp "$t/logo.png" "$t/watermark.png"
+	sed -e 's/^Name=.*/Name=Ember/' -e '/^Name\[/d' \
+		-e 's/^Description=.*/Description=Ember boot splash/' -e '/^Description\[/d' \
+		-e "s#^ImageDir=.*#ImageDir=$t#" \
+		-e '/^WatermarkVerticalAlignment=/d' -e '/^WatermarkHorizontalAlignment=/d' \
+		-e '/^BackgroundStartColor=/d' -e '/^BackgroundEndColor=/d' \
+		-e '/^VerticalAlignment=/d' \
+		-e 's/^\[two-step\]$/[two-step]\nWatermarkHorizontalAlignment=.5\nWatermarkVerticalAlignment=.42\nVerticalAlignment=.75\nBackgroundStartColor=0x110c0c\nBackgroundEndColor=0x110c0c/' \
+		/usr/share/plymouth/themes/spinner/spinner.plymouth > "$t/ember.plymouth"
+	plymouth-set-default-theme -R ember
+fi
+
+# --- wallpaper on the lock screen (desktop: look-and-feel; login: SDDM) ---
+kwriteconfig6 --file /etc/xdg/kscreenlockerrc --group Greeter --group Wallpaper \
+	--group org.kde.image --group General --key Image "file:///usr/share/wallpapers/Ember/"

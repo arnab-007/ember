@@ -18,3 +18,8 @@ pciutils
 mokutil
 libnotify-bin
 openssl
+
+# Boot splash (Ember theme; also shows the disk-encryption password prompt)
+plymouth
+plymouth-themes
+plymouth-label

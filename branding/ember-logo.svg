@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Ember logo: a flame with a glowing core. CC BY-SA 4.0, Ember project. -->
+  <defs>
+    <linearGradient id="outer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFB547"/>
+      <stop offset="0.55" stop-color="#F2661C"/>
+      <stop offset="1" stop-color="#C2321B"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF1C4"/>
+      <stop offset="1" stop-color="#FFC15A"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#outer)" d="M134 16 C150 56 194 86 194 150 C194 199 164 236 128 236 C92 236 62 199 62 150 C62 116 76 94 90 66 C96 92 104 106 116 114 C112 80 116 46 134 16 Z"/>
+  <path fill="url(#inner)" d="M128 126 C142 148 160 163 160 190 C160 210 146 224 128 224 C110 224 96 210 96 190 C96 163 114 148 128 126 Z"/>
+</svg>

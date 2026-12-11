@@ -6,5 +6,5 @@
 set -e
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y warp-terminal code
-mkdir -p /var/lib/project-distro
-touch /var/lib/project-distro/third-party-installed
+mkdir -p /var/lib/ember
+touch /var/lib/ember/third-party-installed

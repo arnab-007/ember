@@ -1,12 +1,12 @@
 {
     "KPackageStructure": "Plasma/LookAndFeel",
     "KPlugin": {
-        "Authors": [ { "Name": "ProjectDistro" } ],
+        "Authors": [ { "Name": "Ember project" } ],
         "Category": "",
-        "Description": "Breeze with a top menu bar and a centred dock",
-        "Id": "org.projectdistro.desktop",
+        "Description": "Ember: Breeze with a top menu bar, a centred dock and ember-orange accents",
+        "Id": "org.ember.desktop",
         "License": "GPL-2.0+",
-        "Name": "ProjectDistro",
+        "Name": "Ember",
         "Version": "0.1",
         "Website": "https://github.com/arnab-007/project-distro"
     },

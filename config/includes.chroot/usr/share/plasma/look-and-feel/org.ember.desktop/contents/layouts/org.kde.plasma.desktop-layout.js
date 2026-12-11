@@ -1,9 +1,11 @@
-// ProjectDistro default layout: a top menu bar (launcher, the active
+// Ember default layout: a top menu bar (launcher, the active
 // application's menus, system tray, clock) and a centred floating dock.
 
 var desktops = desktopsForActivity(currentActivity());
 for (var j = 0; j < desktops.length; j++) {
     desktops[j].wallpaperPlugin = "org.kde.image";
+    desktops[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    desktops[j].writeConfig("Image", "file:///usr/share/wallpapers/Ember/");
 }
 
 // --- top menu bar ---
@@ -13,7 +15,7 @@ bar.height = Math.round(gridUnit * 1.6);
 
 var launcher = bar.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
-launcher.writeConfig("icon", "start-here-kde-symbolic");
+launcher.writeConfig("icon", "ember-logo");
 
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");

@@ -4,9 +4,9 @@
 #   driver-helper --check  at login: offer the driver once if it is missing
 set -u
 
-ROOT_HELPER=/usr/lib/project-distro/driver-helper-root
+ROOT_HELPER=/usr/lib/ember/driver-helper-root
 TITLE="Driver Manager"
-MARKER="${XDG_STATE_HOME:-$HOME/.local/state}/project-distro/driver-check-done"
+MARKER="${XDG_STATE_HOME:-$HOME/.local/state}/ember/driver-check-done"
 
 nvidia_gpus() {
 	lspci -nn 2>/dev/null | grep -E '\[(0300|0302|0380)\]' | grep -i '\[10de:'

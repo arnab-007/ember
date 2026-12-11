@@ -2,3 +2,11 @@
 set -e
 systemctl enable firewalld.service apparmor.service unattended-upgrades.service
 systemctl enable third-party-firstboot.service snapper-firstboot.service
+
+# Firewall settings page: Debian selects firewalld's "server" polkit policy,
+# under which even *reading* the firewall state needs an admin password, so
+# System Settings showed "Firewall is disabled". The "desktop" policy (as on
+# Fedora Workstation) lets the logged-in user view the state; every change
+# still asks for the admin password.
+update-alternatives --set org.fedoraproject.FirewallD1.policy \
+	/usr/share/polkit-1/actions/org.fedoraproject.FirewallD1.desktop.policy.choice

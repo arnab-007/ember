@@ -2,13 +2,13 @@
 Description=Install Warp and Visual Studio Code from their official repositories
 # installed systems only; retried on every boot until it succeeds
 ConditionKernelCommandLine=!boot=live
-ConditionPathExists=!/var/lib/project-distro/third-party-installed
+ConditionPathExists=!/var/lib/ember/third-party-installed
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/lib/project-distro/install-third-party
+ExecStart=/usr/lib/ember/install-third-party
 TimeoutStartSec=30min
 
 [Install]

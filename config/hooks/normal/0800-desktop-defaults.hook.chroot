@@ -6,7 +6,7 @@ set -e
 
 kw() { kwriteconfig6 --file "/etc/xdg/$1" --group "$2" --key "$3" "$4"; }
 
-kw kdeglobals KDE LookAndFeelPackage org.projectdistro.desktop
+kw kdeglobals KDE LookAndFeelPackage org.ember.desktop
 
 kw kwinrc org.kde.kdecoration2 ButtonsOnLeft XIA
 kw kwinrc org.kde.kdecoration2 ButtonsOnRight ""

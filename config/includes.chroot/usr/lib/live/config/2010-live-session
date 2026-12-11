@@ -4,6 +4,7 @@
 # - no automatic screen locking: there is no password to remember
 # - no Discover update notifier: a live system cannot be updated anyway,
 #   and it saves memory
+# - Plasma Welcome opens on its live page; no KDE Wallet prompts
 
 . /usr/lib/live/config.sh
 
@@ -36,10 +37,34 @@ then
 	printf '[Desktop Entry]\nHidden=true\n' > "${USER_HOME}/.config/autostart/calamares-desktop-icon.desktop"
 fi
 
-# Plasma Welcome is for the first login of an installed system
+# Plasma Welcome: show its live page (with the "Install Ember" button)
+# instead of the first-run tour. The config keys alone do not switch the
+# page; the --live-environment option does, so stop the KDE daemon module
+# from starting the normal tour and autostart the live page ourselves.
 cat > "${USER_HOME}/.config/plasma-welcomerc" << EOF2
 [General]
-ShouldShow=false
+LiveEnvironment=true
+LiveInstaller=calamares-install-debian
+EOF2
+
+cat > "${USER_HOME}/.config/kded6rc" << EOF2
+[Module-kded_plasma-welcome]
+autoload=false
+EOF2
+
+cat > "${USER_HOME}/.config/autostart/ember-live-welcome.desktop" << EOF2
+[Desktop Entry]
+Type=Application
+Name=Welcome to Ember
+Exec=plasma-welcome --live-environment
+X-KDE-autostart-phase=2
+EOF2
+
+# No KDE Wallet in the live session: the live user has no password to unlock
+# it with, so apps that store secrets would pop up a wallet setup window.
+cat > "${USER_HOME}/.config/kwalletrc" << EOF2
+[Wallet]
+Enabled=false
 EOF2
 
 chown -R "${LIVE_USERNAME}:${LIVE_USERNAME}" "${USER_HOME}/.config"

@@ -18,9 +18,9 @@ source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
 
 # friendlier defaults
-alias ls='eza --group-directories-first --icons=auto'
-alias ll='eza -l --group-directories-first --git --icons=auto'
-alias la='eza -la --group-directories-first --git --icons=auto'
+alias ls='eza --group-directories-first '
+alias ll='eza -l --group-directories-first --git '
+alias la='eza -la --group-directories-first --git '
 alias cat='batcat --paging=never --style=plain'
 HISTSIZE=50000
 SAVEHIST=50000

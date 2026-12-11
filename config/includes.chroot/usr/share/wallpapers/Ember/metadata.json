@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Ember project" } ],
+        "Id": "Ember",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Ember"
+    }
+}
