@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+systemctl enable firewalld.service apparmor.service unattended-upgrades.service
+systemctl enable warp-firstboot.service

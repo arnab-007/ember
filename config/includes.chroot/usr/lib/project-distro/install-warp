@@ -1,0 +1,8 @@
+#!/bin/sh
+# Install Warp from its official repository; exits non-zero (so the service
+# runs again on the next boot) if there is no network yet.
+set -e
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y warp-terminal
+mkdir -p /var/lib/project-distro
+touch /var/lib/project-distro/warp-installed

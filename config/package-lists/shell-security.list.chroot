@@ -1,0 +1,17 @@
+# --- shell: zsh + Oh My Zsh (installed by hook 0500), nicer tools ---
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+fzf
+fonts-powerline
+git
+bat
+eza
+
+# --- security baseline ---
+firewalld
+plasma-firewall
+unattended-upgrades
+apparmor-profiles
+apparmor-profiles-extra
+kde-config-flatpak

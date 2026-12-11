@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default zone: incoming connections blocked except replies, DHCPv6,
+     local printer/device discovery and KDE Connect. SSH is not open even
+     when the SSH server is switched on; open it in System Settings >
+     Firewall. -->
+<zone>
+  <short>Public</short>
+  <description>Default: block incoming connections.</description>
+  <service name="dhcpv6-client"/>
+  <service name="mdns"/>
+  <service name="ipp-client"/>
+  <service name="kdeconnect"/>
+</zone>

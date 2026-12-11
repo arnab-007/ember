@@ -7,6 +7,18 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
 - Desktop: KDE Plasma 6 (lean set, not task-kde-desktop).
 - Open source; public repo https://github.com/arnab-007/project-distro (created 2026-12-11, renamable).
 
+## More decisions (user, 2026-12-11)
+- SSH preinstalled (client+server); server OFF by default; per-machine host keys.
+- SSH tunnelling must be easier than Ubuntu/Mint: custom GUI tunnel manager (milestone).
+- Wi-Fi must work out of the box (wpasupplicant + firmware); real-hardware test needed.
+- Warp terminal: preconfigured official repo, installed on first boot (ToS s.1.3 forbids
+  bundling Warp's binary; client source is AGPL-3.0).
+- Default shell zsh + Oh My Zsh, attractive theme, for all users.
+- Security "like GrapheneOS" (as far as PC hardware allows): Secure Boot, LUKS2
+  full-disk encryption ON by default, firewall default-deny, AppArmor, kernel
+  sysctl hardening, unattended security updates, MAC randomisation, Flatpak
+  permissions UI; hardened_malloc as opt-in switch.
+
 ## Goals
 - Lighter than Ubuntu (measure: idle RAM, ISO size, install size, boot time, same VM).
 - More apps than Ubuntu: Debian repos + Flathub in Discover + Distrobox.

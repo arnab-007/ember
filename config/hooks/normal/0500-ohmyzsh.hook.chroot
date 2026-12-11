@@ -1,0 +1,32 @@
+#!/bin/sh
+# Oh My Zsh, pinned to one commit and checked against its SHA-256, installed
+# system-wide; zsh becomes the default shell for new users.
+set -e
+
+OMZ_COMMIT=8e3f188f0163b652e8c899bc47aae5ba66cfce45
+OMZ_SHA256=b0c8b5981b27e0295e3018f20a48e545df5ca17d551eb617a66d06daaefd69d9
+
+tmp=$(mktemp -d)
+curl -fsSL -o "$tmp/omz.tar.gz" \
+	"https://github.com/ohmyzsh/ohmyzsh/archive/${OMZ_COMMIT}.tar.gz"
+echo "${OMZ_SHA256}  $tmp/omz.tar.gz" | sha256sum -c -
+mkdir -p /usr/share/oh-my-zsh
+tar -xzf "$tmp/omz.tar.gz" -C /usr/share/oh-my-zsh --strip-components=1
+rm -rf "$tmp"
+
+# default shell for users created by adduser/useradd (live user, installer)
+sed -i 's|^#\?DSHELL=.*|DSHELL=/bin/zsh|' /etc/adduser.conf
+if grep -q '^#\?SHELL=' /etc/default/useradd; then
+	sed -i 's|^#\?SHELL=.*|SHELL=/bin/zsh|' /etc/default/useradd
+else
+	echo 'SHELL=/bin/zsh' >> /etc/default/useradd
+fi
+
+# users created by the Calamares installer
+if [ -f /etc/calamares/modules/users.conf ]; then
+	if grep -q '^userShell:' /etc/calamares/modules/users.conf; then
+		sed -i 's|^userShell:.*|userShell: /bin/zsh|' /etc/calamares/modules/users.conf
+	else
+		echo 'userShell: /bin/zsh' >> /etc/calamares/modules/users.conf
+	fi
+fi

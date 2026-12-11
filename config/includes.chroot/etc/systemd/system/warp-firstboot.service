@@ -1,0 +1,15 @@
+[Unit]
+Description=Install the Warp terminal from its official repository
+# installed systems only; retried on every boot until it succeeds
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/project-distro/warp-installed
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/project-distro/install-warp
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

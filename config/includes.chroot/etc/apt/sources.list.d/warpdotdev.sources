@@ -1,0 +1,9 @@
+# Warp terminal (https://www.warp.dev). Warp's licence does not allow
+# bundling its package in the ISO, so warp-firstboot.service installs it
+# from this repository on the first boot of an installed system.
+Types: deb
+URIs: https://releases.warp.dev/linux/deb
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/warpdotdev.asc
