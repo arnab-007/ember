@@ -86,12 +86,23 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   server firmware (netronome/prestera/tesla-gsp/cavium/qlogic..) ~280 MB (from --firmware-chroot),
   docs 193 MB, Steam i386 340 MB, Proton Mail 326 MB, locales 708 MB. MKSQUASHFS_OPTIONS env passes
   to lb (try -b 1M -Xbcj x86). Experiment script: lab /tmp/exp.sh -> /tmp/exp-out.
+- User chose (2026-12-12): Proton Mail moves to first boot; Steam stays on ISO.
+- 690d810 trim: ISO 2004 MiB (limit 2048). BIOS install FAILED: Calamares removal list has
+  never-installed names (live-boot-doc, live-task-*); without image apt lists apt can't locate them.
+  Fix 9298c08 (hook keeps installed names only).
+- 9298c08 ISO (2004 MiB) verified 2026-12-12, BIOS + OVMF Secure Boot installs PASS: live pkgs and
+  installer removed, zsh, startup 16.5 s, 0 failed units, SecureBoot enabled, ESP shim/grub/mm,
+  firstboot installed Warp + Code + Proton Mail. Pushed.
+- Open: Calamares hwclock job logs "failed to run command 'hwclock'" (util-linux-extra missing;
+  non-fatal). Margin under 2 GiB only 44 MiB: watch size on every package addition.
+- Full test: lab ~/distro-vm/ti.sh bios|uefi (log ti-FW.log). UEFI installed-boot login can race
+  the getty: re-login by hand if "== installed" section is empty.
 - Lab VM: ~/distro-vm/vm.sh FW(bios|uefi) BOOT(cd|hd) [new]; disks disk-$FW.qcow2; uefi = OVMF
   ms.fd (Secure Boot). Test user: Ember Tester / tester / ember-test, pass emberpass1.
   ember-shots.sh ends by locking the screen: unlock (sudo loginctl unlock-session 1) before typing.
 
 ## Next
-1. Trim ISO under 2 GB (see analysis above). Install test flow: vm.sh bios cd new; boot.sh; login.sh;
+1. Done: ISO under 2 GiB. Next: add util-linux-extra (hwclock); CI size check (fail >2 GiB). Old flow: vm.sh bios cd new; boot.sh; login.sh;
    install.sh go (Calamares stays on Finish page; check session.log "completion: succeeded");
    post.sh via base64 over run.sh; vm.sh bios hd; hdboot.sh; serial login tester. Lab: ssh arnab; build scripts/docker-build.sh (log BUILD_EXIT);
    VM container distro-vm (QEMU, VNC 5900, /vm/mon, /vm/ser, run.sh/vrun.sh).
