@@ -35,7 +35,24 @@ jobs:
           ls -lh *.iso
           sha256sum *.iso | tee SHA256SUMS
 
+      # GitHub release assets must be under 2 GiB
+      - name: Check ISO size (max 2 GiB)
+        run: |
+          limit=$((2 * 1024 * 1024 * 1024))
+          status=0
+          for iso in *.iso; do
+            size=$(stat -c %s "$iso")
+            echo "$iso: $((size / 1024 / 1024)) MiB (limit 2048 MiB, margin $(( (limit - size) / 1024 / 1024 )) MiB)"
+            if [ "$size" -ge "$limit" ]; then
+              echo "::error file=$iso::ISO is $size bytes, over the 2 GiB GitHub release limit"
+              status=1
+            fi
+          done
+          exit $status
+
+      # keep uploading an oversized ISO so it can still be inspected
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: iso
           path: |

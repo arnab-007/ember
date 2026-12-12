@@ -12,6 +12,8 @@ live-tools
 keyboard-configuration
 locales
 iproute2
+# hwclock (Calamares hwclock job; split out of util-linux in trixie)
+util-linux-extra
 calamares
 calamares-settings-debian
 
