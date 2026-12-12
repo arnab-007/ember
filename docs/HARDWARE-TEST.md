@@ -2,6 +2,19 @@
 
 About 20 minutes. Nothing on the computer's disk changes unless you choose to install.
 
+## 0. Get the ISO
+
+You need a 64-bit Intel or AMD PC (Apple Silicon Macs cannot boot it).
+Download the `iso` artifact of the latest green "Build ISO" run on GitHub
+Actions, or from a terminal:
+
+    run=$(gh run list --repo arnab-007/ember --workflow build-iso.yml --branch main \
+          --status success --limit 1 --json databaseId -q '.[0].databaseId')
+    gh run download "$run" --repo arnab-007/ember --name iso
+    sha256sum -c SHA256SUMS        # Mac: shasum -a 256 -c SHA256SUMS
+
+The check must print `OK`. Artifacts expire after 7 days.
+
 ## 1. Make the USB stick (8 GB or larger; it will be erased)
 
 - **Mac:** open the ISO's folder in Terminal, find the stick with `diskutil list` (e.g. `/dev/disk4`), then
