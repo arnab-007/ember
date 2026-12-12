@@ -102,7 +102,11 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
   ember-shots.sh ends by locking the screen: unlock (sudo loginctl unlock-session 1) before typing.
 
 ## Next
-1. Done: ISO under 2 GiB. Next: add util-linux-extra (hwclock); CI size check (fail >2 GiB). Old flow: vm.sh bios cd new; boot.sh; login.sh;
+1. Done (ce5635d, 2026-12-12): util-linux-extra + CI size check (fails at >=2 GiB; CI run 48980269496
+   green, 2006 MiB, margin 41 MiB). Lab ISO 2007 MiB, BIOS install PASS: Calamares hwclock job
+   "Hwclock set using RTC method", /usr/sbin/hwclock present, RTC readable, 16.1 s startup, 0 failed
+   units, firstboot installed Warp+Code+Proton Mail. ti.sh now greps hwclock (backup ti.sh.bak).
+   tester PATH lacks /usr/sbin; sudo over serial run.sh can hang (wedged console). Old flow: vm.sh bios cd new; boot.sh; login.sh;
    install.sh go (Calamares stays on Finish page; check session.log "completion: succeeded");
    post.sh via base64 over run.sh; vm.sh bios hd; hdboot.sh; serial login tester. Lab: ssh arnab; build scripts/docker-build.sh (log BUILD_EXIT);
    VM container distro-vm (QEMU, VNC 5900, /vm/mon, /vm/ser, run.sh/vrun.sh).
