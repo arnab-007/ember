@@ -19,3 +19,12 @@ p=/etc/calamares/modules/packages.conf
 grep -q "^      - 'calamares-settings-debian'$" "$p"
 sed -i "s/^      - 'calamares-settings-debian'$/&\\n      - 'calamares'/" "$p"
 grep -q "^      - 'calamares'$" "$p"
+
+# The image has no APT package lists (config/rootfs/excludes), so apt-get
+# fails with "Unable to locate package" on names in the removal list that
+# were never installed (live-boot-doc, live-task-*...). Keep installed ones.
+for name in $(sed -n "s/^      - '\(.*\)'$/\1/p" "$p" | sort -u); do
+	dpkg-query -W -f '${db:Status-Abbrev}' "$name" 2>/dev/null | grep -q '^ii' ||
+		sed -i "/^      - '${name}'$/d" "$p"
+done
+grep -q "^      - 'live-boot'$" "$p"
