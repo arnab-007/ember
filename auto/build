@@ -1,6 +1,10 @@
 #!/bin/sh
 # Run lb build, keep a log, and return lb's exit status (not tee's).
 
+# Smaller squashfs: 1 MiB blocks and the x86 BCJ filter make xz about 10%
+# better (measured on Ember 0.1: 2116 -> 1909 MiB).
+export MKSQUASHFS_OPTIONS="${MKSQUASHFS_OPTIONS:--b 1M -Xbcj x86}"
+
 status_file=$(mktemp)
 {
 	status=0

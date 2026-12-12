@@ -1,5 +1,5 @@
 [Unit]
-Description=Install Warp and Visual Studio Code from their official repositories
+Description=Install Warp, Visual Studio Code and Proton Mail from their official sources
 # installed systems only; retried on every boot until it succeeds
 ConditionKernelCommandLine=!boot=live
 ConditionPathExists=!/var/lib/ember/third-party-installed

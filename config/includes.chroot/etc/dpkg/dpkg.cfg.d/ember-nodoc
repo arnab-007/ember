@@ -1,0 +1,3 @@
+# Ember: no package documentation except licence files (saves ~190 MB).
+path-exclude /usr/share/doc/*
+path-include /usr/share/doc/*/copyright

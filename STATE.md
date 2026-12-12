@@ -79,18 +79,21 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
 - 2026-12-12 install tests on ISO with a61fe16 (lab): BIOS and OVMF Secure Boot installs PASS
   (LUKS1+btrfs, GRUB asks passphrase once, SDDM login works, 0 failed units, firewall/AppArmor on,
   Warp+VS Code installed by firstboot; UEFI ESP has shimx64/grubx64/mmx64, mokutil SecureBoot enabled).
-- Fixed after test, NOT yet rebuilt/verified: 074817a (user shell zsh via user.shell; remove calamares
-  from installs; firstboot unit Type=exec, was blocking graphical.target 2m17s).
-- a61fe16 + 074817a NOT pushed (lab has a61fe16 as 74d4783; reset lab to origin after push).
+- 074817a rebuilt + BIOS install verified 2026-12-12: tester shell /bin/zsh, calamares pkg+launcher gone,
+  graphical.target 7.9 s (firstboot no longer blocks), firstboot installs Warp+Code, 0 failed units.
+  All commits pushed (24a3ee7); lab repo reset to origin/main.
+- ISO trim analysis (2.72 GB; squashfs xz 2.39 GiB of 6.5 GB installed): apt lists+pkgcache 381 MB,
+  server firmware (netronome/prestera/tesla-gsp/cavium/qlogic..) ~280 MB (from --firmware-chroot),
+  docs 193 MB, Steam i386 340 MB, Proton Mail 326 MB, locales 708 MB. MKSQUASHFS_OPTIONS env passes
+  to lb (try -b 1M -Xbcj x86). Experiment script: lab /tmp/exp.sh -> /tmp/exp-out.
 - Lab VM: ~/distro-vm/vm.sh FW(bios|uefi) BOOT(cd|hd) [new]; disks disk-$FW.qcow2; uefi = OVMF
   ms.fd (Secure Boot). Test user: Ember Tester / tester / ember-test, pass emberpass1.
   ember-shots.sh ends by locking the screen: unlock (sudo loginctl unlock-session 1) before typing.
 
 ## Next
-1. Ask user to approve push of a61fe16 + 074817a + STATE commits; then reset lab repo to origin.
-   Rebuild ISO on lab with 074817a; quick BIOS install (~/distro-vm/install.sh go, post.sh,
-   hdboot.sh): check user shell /bin/zsh, no calamares pkg/launcher, firstboot not blocking.
-   Then trim ISO under 2 GB. Lab: ssh arnab; build scripts/docker-build.sh (log BUILD_EXIT);
+1. Trim ISO under 2 GB (see analysis above). Install test flow: vm.sh bios cd new; boot.sh; login.sh;
+   install.sh go (Calamares stays on Finish page; check session.log "completion: succeeded");
+   post.sh via base64 over run.sh; vm.sh bios hd; hdboot.sh; serial login tester. Lab: ssh arnab; build scripts/docker-build.sh (log BUILD_EXIT);
    VM container distro-vm (QEMU, VNC 5900, /vm/mon, /vm/ser, run.sh/vrun.sh).
 2. Real-hardware test (Wi-Fi, NVIDIA, Proton Mail, sleep).
 3. SSH tunnel GUI, hardened_malloc switch, CI smoke boot, benchmarks.

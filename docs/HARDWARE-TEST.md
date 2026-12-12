@@ -40,7 +40,7 @@ contains no MAC addresses or serial numbers.
 | External monitor | plug it in |
 | Bluetooth | pair headphones or a phone |
 | NVIDIA (if any) | open **Driver Manager**; it is refused in the live session, so test after installing |
-| Proton Mail app | open it and sign in |
+| Proton Mail app (installed on first boot, needs network) | open it and sign in |
 | Tunnels | open **Tunnels**, add a server, **Test login** |
 | Hardened Memory | after installing: switch to Balanced, restart, use the apps for a while |
 
