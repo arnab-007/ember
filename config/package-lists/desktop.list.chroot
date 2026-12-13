@@ -10,6 +10,9 @@ live-config-systemd
 user-setup
 live-tools
 keyboard-configuration
+# console font and keymap, also in the initramfs (update-initramfs warns
+# "setupcon is missing" without it)
+console-setup
 locales
 iproute2
 # hwclock (Calamares hwclock job; split out of util-linux in trixie)

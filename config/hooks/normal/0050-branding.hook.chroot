@@ -36,6 +36,16 @@ for f in /etc/issue /etc/issue.net; do
 done
 printf 'Ember 0.1 \\n \\l\n\n' > /etc/issue
 printf 'Ember 0.1\n' > /etc/issue.net
+# login message on text consoles and SSH (base-files only creates it when
+# missing, so upgrades keep this one)
+cat > /etc/motd << 'EOF2'
+
+Ember is made of free software, largely from Debian; each program's
+licence is in /usr/share/doc/*/copyright.
+
+Ember comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
+applicable law.
+EOF2
 
 # --- installer (Calamares) ------------------------------------------------
 sed -i 's/^branding: .*/branding: ember/' /etc/calamares/settings.conf
