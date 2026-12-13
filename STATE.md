@@ -110,5 +110,16 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
    install.sh go (Calamares stays on Finish page; check session.log "completion: succeeded");
    post.sh via base64 over run.sh; vm.sh bios hd; hdboot.sh; serial login tester. Lab: ssh arnab; build scripts/docker-build.sh (log BUILD_EXIT);
    VM container distro-vm (QEMU, VNC 5900, /vm/mon, /vm/ser, run.sh/vrun.sh).
+1b. Kernel boot time (2026-12-13): installed VM kernel 8.7 s; 7 s was initramfs LUKS unlock
+   (keyfile tried passphrase slot 0 first, ~2 s, then its own ~1.75M-iteration slot, ~2 s).
+   4e82f9a: Calamares job ember-luks-keyslot (after fstab) moves keyfile to a 1000-iteration slot +
+   crypttab key-slot=. Manual test on VM: kernel 4.4 s, total 9.4 s. Loop-image test of helper PASS.
+   Lab ISO 2007 MiB; ti.sh bios + uefi(Secure Boot) PASS: job ran, crypttab key-slot=2, kernel
+   4.5 s (bios) / 4.7 s (uefi), first-boot total 12.0 / 12.8 s, 0 failed units, firstboot apps OK. Left in kernel
+   time (VM): crng init ~1.4 s, btrfs raid6 benchmark 0.56 s, floppy probe. GRUB passphrase unlock
+   (slot 0, 1.75M iter) is slow too but is a security trade-off: user decision.
+   Found: /etc/motd still says "Debian GNU/Linux"; update-initramfs warns setupcon missing
+   (console-setup). VM view: VNCPW=ember123 ./vm.sh bios hd (macOS Screen Sharing needs a VNC
+   password), Mac: /usr/bin/ssh -N -L 5902:172.17.0.2:5901 arnab (Warp's ssh wrapper breaks -L).
 2. Real-hardware test (Wi-Fi, NVIDIA, Proton Mail, sleep).
 3. SSH tunnel GUI, hardened_malloc switch, CI smoke boot, benchmarks.
