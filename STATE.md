@@ -118,8 +118,8 @@ Started 2026-12-11. Folder: ~/Codes/project-distro.
    4.5 s (bios) / 4.7 s (uefi), first-boot total 12.0 / 12.8 s, 0 failed units, firstboot apps OK. Left in kernel
    time (VM): crng init ~1.4 s, btrfs raid6 benchmark 0.56 s, floppy probe. GRUB passphrase unlock
    (slot 0, 1.75M iter) is slow too but is a security trade-off: user decision.
-   Found: /etc/motd still says "Debian GNU/Linux"; update-initramfs warns setupcon missing
-   (console-setup). VM view: VNCPW=ember123 ./vm.sh bios hd (macOS Screen Sharing needs a VNC
+   384e96c: Ember /etc/motd + console-setup. Lab ISO 2013 MiB (margin 35 MiB); BIOS install PASS:
+   motd Ember, 0 setupcon warnings, key-slot=2, kernel 4.9 s, 0 failed units, firstboot apps OK. VM view: VNCPW=ember123 ./vm.sh bios hd (macOS Screen Sharing needs a VNC
    password), Mac: /usr/bin/ssh -N -L 5902:172.17.0.2:5901 arnab (Warp's ssh wrapper breaks -L).
 2. Real-hardware test (Wi-Fi, NVIDIA, Proton Mail, sleep).
 3. SSH tunnel GUI, hardened_malloc switch, CI smoke boot, benchmarks.
