@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run Ember's fast-keyfile job right after Calamares writes crypttab (fstab
+# job) and before the initramfs is built. See /usr/lib/ember/luks-fast-keyfile.
+set -e
+f=/etc/calamares/settings.conf
+grep -q 'ember-luks-keyslot' "$f" || sed -i 's/^  - fstab$/  - fstab\n  - ember-luks-keyslot/' "$f"
+grep -q '^  - ember-luks-keyslot$' "$f"
