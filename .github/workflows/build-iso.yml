@@ -57,6 +57,7 @@ jobs:
           name: iso
           path: |
             *.iso
+            *.packages
             SHA256SUMS
             build.log
           retention-days: 7

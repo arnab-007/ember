@@ -17,3 +17,6 @@ config/chroot
 config/common
 config/source
 .DS_Store
+
+# private working notes (kept locally)
+STATE.md

@@ -14,17 +14,17 @@ every system, idle for 5 minutes after login, unless a row says otherwise.
 
 | Metric | Ember | Ubuntu 24.04 | Mint 22 | Windows 11 |
 |---|---|---|---|---|
-| ISO / installer size | 1.86 GB (0.1 dev build) | TBD | TBD | TBD |
+| ISO / installer size | 2013 MiB (0.1, 384e96c) | TBD | TBD | TBD |
 | Idle RAM after login, live session | 1,327 MB (0.1 dev build) | TBD | TBD | n/a |
 | Idle RAM after login, installed | TBD | TBD | TBD | TBD |
-| Boot to desktop (systemd-analyze / stopwatch) | 12.7 s live (0.1 dev build) | TBD | TBD | TBD |
+| Boot to desktop (systemd-analyze / stopwatch) | 9.4 s installed, encrypted (4.6 s kernel + 4.9 s userspace; 0.1, 384e96c); 12.7 s live (dev build) | TBD | TBD | TBD |
 | Disk used after install | TBD | TBD | TBD | TBD |
 
 ## Security and privacy defaults
 
 | Default | Ember | Ubuntu | Mint | Windows 11 |
 |---|---|---|---|---|
-| Full-disk encryption ticked in installer | planned: on | to check | to check | to check |
+| Full-disk encryption ticked in installer | yes (LUKS, verified BIOS + UEFI installs) | to check | to check | to check |
 | Firewall blocks incoming by default | yes (firewalld) | to check | to check | to check |
 | Mandatory access control | AppArmor enforced | to check | to check | to check |
 | Kernel sysctl hardening | yes | to check | to check | to check |
