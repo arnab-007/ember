@@ -3,8 +3,13 @@ name: Build ISO
 on:
   push:
     branches: [main]
+    # a version tag (v0.1, v0.2, ...) builds the ISO and publishes it as a release
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write  # only used by the release step, which runs on version tags
 
 jobs:
   build:
@@ -62,3 +67,19 @@ jobs:
             build.log
           retention-days: 7
           compression-level: 0
+
+      # Release notes: docs/releases/<tag>.md ({COMMIT} becomes the commit id).
+      # Runs only after the ISO passed the size check.
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          apt-get install -y --no-install-recommends gh
+          notes="docs/releases/${TAG}.md"
+          test -f "$notes"
+          sed "s/{COMMIT}/${GITHUB_SHA:0:7}/" "$notes" > /tmp/notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Ember ${TAG#v} (preview)" --notes-file /tmp/notes.md --prerelease \
+            *.iso *.packages SHA256SUMS
