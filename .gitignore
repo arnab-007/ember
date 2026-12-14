@@ -20,3 +20,4 @@ config/source
 
 # private working notes (kept locally)
 STATE.md
+STATE-history-*.md

@@ -51,6 +51,7 @@ contains no MAC addresses or serial numbers.
 | Touchpad scrolling and tap | two-finger scroll, tap to click |
 | Sleep and wake | close the lid (or Power → Sleep), wait 10 s, open |
 | Shut down and restart | Power → Shut Down, and Power → Restart: both finish within a minute |
+| Power button | a short press shuts down within a minute, also when the screen is locked |
 | External monitor | plug it in |
 | Bluetooth | pair headphones or a phone |
 | NVIDIA (if any) | open **Driver Manager**; it is refused in the live session, so test after installing |

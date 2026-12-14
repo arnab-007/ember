@@ -1,0 +1,12 @@
+# Ember: the power button (and an ACPI power-off from a hypervisor or UPS)
+# shuts down cleanly. Plasma's default opens a logout prompt that waits for a
+# click forever and is hidden behind the lock screen, so a headless or locked
+# machine never powered off. Values: 8 = shut down, 16 = ask, 0 = nothing.
+[AC][SuspendAndShutdown]
+PowerButtonAction=8
+
+[Battery][SuspendAndShutdown]
+PowerButtonAction=8
+
+[LowBattery][SuspendAndShutdown]
+PowerButtonAction=8
