@@ -11,7 +11,7 @@ A lightweight, beginner-friendly Linux distribution based on **Debian 13 "trixie
 
 - **Light:** a lean Plasma set instead of the full KDE task, no Snap, zram swap.
 - **Lots of apps:** Debian's repositories plus Flathub in Discover, and Distrobox to run software packaged for Ubuntu, Fedora or Arch.
-- **Secure by default:** full-disk encryption (LUKS) on by default, firewall on (firewalld, "public" zone; the SSH server is installed but off), AppArmor, kernel hardening settings, automatic security updates, Wi-Fi MAC address randomisation, and an optional hardened memory allocator.
+- **Secure by default:** full-disk encryption on by default (LUKS2 with Argon2id; one passphrase prompt at start-up), firewall on (firewalld, "public" zone; the SSH server is installed but off), AppArmor, kernel hardening settings, automatic security updates, Wi-Fi MAC address randomisation, and an optional hardened memory allocator.
 - **Easy to install:** live USB with the Calamares installer; erase disk + encryption are the defaults.
 - **Friendly terminal:** zsh with Oh My Zsh, autosuggestions and syntax highlighting for every user.
 - **Developer apps on first boot:** Warp, Visual Studio Code and Proton Mail are installed from their official repositories the first time the computer is online (their licences do not allow putting them on the ISO).

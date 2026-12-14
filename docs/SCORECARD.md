@@ -24,7 +24,7 @@ every system, idle for 5 minutes after login, unless a row says otherwise.
 
 | Default | Ember | Ubuntu | Mint | Windows 11 |
 |---|---|---|---|---|
-| Full-disk encryption ticked in installer | yes (LUKS, verified BIOS + UEFI installs) | to check | to check | to check |
+| Full-disk encryption ticked in installer | yes (LUKS2 + Argon2id, small unencrypted /boot; verified BIOS + UEFI Secure Boot installs) | to check | to check | to check |
 | Firewall blocks incoming by default | yes (firewalld) | to check | to check | to check |
 | Mandatory access control | AppArmor enforced | to check | to check | to check |
 | Kernel sysctl hardening | yes | to check | to check | to check |

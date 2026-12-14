@@ -62,7 +62,8 @@ contains no MAC addresses or serial numbers.
 ## 5. Optional: install
 
 Double-click **Install Ember** on the desktop. Erase disk + encryption are the
-defaults. After installing, run `ember-hwcheck` again, and check that Warp and
+defaults. On start-up, the Ember splash screen asks for the disk passphrase
+once (unlocking takes about 2 s). After installing, run `ember-hwcheck` again, and check that Warp and
 VS Code appear in the app menu a few minutes after the first boot (they
 install themselves when the computer is online).
 
