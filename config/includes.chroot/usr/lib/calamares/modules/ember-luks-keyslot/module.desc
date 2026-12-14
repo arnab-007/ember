@@ -1,6 +1,0 @@
----
-type:       "job"
-name:       "ember-luks-keyslot"
-interface:  "process"
-command:    "/usr/lib/ember/luks-fast-keyfile"
-timeout:    120
