@@ -79,7 +79,7 @@ jobs:
           apt-get install -y --no-install-recommends gh
           notes="docs/releases/${TAG}.md"
           test -f "$notes"
-          sed "s/{COMMIT}/${GITHUB_SHA:0:7}/" "$notes" > /tmp/notes.md
+          sed "s/{COMMIT}/$(echo "$GITHUB_SHA" | cut -c1-7)/" "$notes" > /tmp/notes.md
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Ember ${TAG#v} (preview)" --notes-file /tmp/notes.md --prerelease \
             *.iso *.packages SHA256SUMS
