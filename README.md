@@ -14,7 +14,8 @@ A lightweight, beginner-friendly Linux distribution based on **Debian 13 "trixie
 - **Secure by default:** full-disk encryption on by default (LUKS2 with Argon2id; one passphrase prompt at start-up), firewall on (firewalld, "public" zone; the SSH server is installed but off), AppArmor, kernel hardening settings, automatic security updates, Wi-Fi MAC address randomisation, and an optional hardened memory allocator.
 - **Easy to install:** live USB with the Calamares installer; erase disk + encryption are the defaults.
 - **Friendly terminal:** zsh with Oh My Zsh, autosuggestions and syntax highlighting for every user.
-- **Developer apps on first boot:** Warp, Visual Studio Code and Proton Mail are installed from their official repositories the first time the computer is online (their licences do not allow putting them on the ISO).
+- **Optional apps in one window:** after the first login, **Welcome to Ember** offers Visual Studio Code, Warp and Proton Mail (from their official sources; their licences or size keep them off the ISO) and GIMP, Inkscape and Kdenlive, with tick boxes. Open it again any time from the app menu.
+- **Smaller installs:** the installer keeps only the translations of the languages you choose (English is always kept), saving about 700 MB.
 
 ### Measured so far
 
@@ -35,6 +36,7 @@ Comparisons with Ubuntu and Linux Mint in the same VM are planned.
   service, reconnects by itself and can start at login.
 - **Hardened Memory** (`ember-hardened-memory`, `sudo ember-hardened-malloc`):
   switch GrapheneOS's hardened_malloc on for all programs (Balanced or Strong).
+- **Welcome to Ember** (`ember-welcome`): tick boxes for the optional apps.
 - **Driver Manager** (`driver-helper`): recommended NVIDIA driver, Secure Boot signing.
 - **Hardware check** (`ember-hwcheck`): PASS/WARN report for a real PC.
 

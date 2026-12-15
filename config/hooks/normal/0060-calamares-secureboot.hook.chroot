@@ -28,3 +28,11 @@ for name in $(sed -n "s/^      - '\(.*\)'$/\1/p" "$p" | sort -u); do
 		sed -i "/^      - '${name}'$/d" "$p"
 done
 grep -q "^      - 'live-boot'$" "$p"
+
+# Installed systems keep only the translations of the languages chosen in
+# the installer (Calamares job "ember-locales", /usr/lib/ember/trim-locales);
+# it runs after localecfg has written /etc/default/locale.
+s=/etc/calamares/settings.conf
+grep -q '^  - localecfg$' "$s"
+sed -i 's/^  - localecfg$/&\n  - ember-locales/' "$s"
+grep -q '^  - ember-locales$' "$s"

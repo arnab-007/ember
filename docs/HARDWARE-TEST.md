@@ -55,7 +55,7 @@ contains no MAC addresses or serial numbers.
 | External monitor | plug it in |
 | Bluetooth | pair headphones or a phone |
 | NVIDIA (if any) | open **Driver Manager**; it is refused in the live session, so test after installing |
-| Proton Mail app (installed on first boot, needs network) | open it and sign in |
+| Proton Mail app (after installing: tick it in **Welcome to Ember**, needs network) | open it and sign in |
 | Tunnels | open **Tunnels**, add a server, **Test login** |
 | Hardened Memory | after installing: switch to Balanced, restart, use the apps for a while |
 
@@ -63,9 +63,9 @@ contains no MAC addresses or serial numbers.
 
 Double-click **Install Ember** on the desktop. Erase disk + encryption are the
 defaults. On start-up, the Ember splash screen asks for the disk passphrase
-once (unlocking takes about 2 s). After installing, run `ember-hwcheck` again, and check that Warp and
-VS Code appear in the app menu a few minutes after the first boot (they
-install themselves when the computer is online).
+once (unlocking takes about 2 s). After installing, run `ember-hwcheck` again. **Welcome to Ember** opens
+after the first login: choose **Install** (the computer must be online) and
+check that Warp, VS Code and Proton Mail appear in the app menu.
 
 ## 6. Send the results
 

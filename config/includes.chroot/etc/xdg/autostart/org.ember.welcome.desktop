@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Ember
+Comment=Offer the optional apps once, at the first login on an installed system
+Exec=ember-welcome --first-login
+NoDisplay=true
+X-KDE-autostart-phase=2

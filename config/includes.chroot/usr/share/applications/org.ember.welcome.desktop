@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Ember
+GenericName=Add optional apps
+Comment=Install VS Code, Warp, Proton Mail, GIMP, Inkscape or Kdenlive
+Exec=ember-welcome
+Icon=ember-logo
+Categories=System;Settings;Qt;
+Keywords=welcome;apps;install;vscode;code;warp;proton;gimp;inkscape;kdenlive;

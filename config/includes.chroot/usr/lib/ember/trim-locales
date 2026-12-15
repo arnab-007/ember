@@ -1,0 +1,92 @@
+#!/bin/sh
+# Remove translations, translated man pages and help for languages the user
+# did not choose in the installer (about 700 MB of the 245 languages Debian's
+# packages ship), and tell dpkg not to install them again with later updates.
+# English is always kept.
+#
+#   trim-locales ROOT         on the new system mounted at ROOT
+#   trim-locales --calamares  run by the installer (Calamares job
+#                             "ember-locales"): finds ROOT itself
+#
+# Languages come from ROOT/etc/default/locale (LANG, LANGUAGE, LC_*), which
+# the installer's localecfg job writes. To get every language back later:
+#   sudo rm /etc/dpkg/dpkg.cfg.d/ember-locales
+#   sudo apt-get install --reinstall $(dpkg -S /usr/share/locale | sed 's/:.*//; s/,//g')
+set -eu
+
+ROOT=${1:?usage: trim-locales ROOT|--calamares}
+if [ "$ROOT" = --calamares ]; then
+	# same lookup as Debian's Calamares helpers: the target's /proc mount
+	ROOT=$(mount | grep proc | grep calamares | awk '{print $3}' | sed -e "s#/proc##g" | head -1)
+	[ -n "$ROOT" ] && [ -d "$ROOT/usr" ] || { echo "trim-locales: target not found" >&2; exit 1; }
+fi
+[ -f "$ROOT/etc/default/locale" ] || { echo "trim-locales: no $ROOT/etc/default/locale" >&2; exit 1; }
+
+# language codes ("de", "pt", "zh"...) from values like de_DE.UTF-8,
+# sr_RS@latin or LANGUAGE=pt_BR:pt:en
+langs=$(sed -n 's/^\(LANG\|LANGUAGE\|LC_[A-Z]*\)=//p' "$ROOT/etc/default/locale" |
+	tr -d '"'"'" | tr ':' '\n' | sed 's/[_.@].*//' | grep -E '^[a-z]{2,3}$' | sort -u)
+langs=$(printf '%s\nen\n' "$langs" | grep . | sort -u)
+echo "trim-locales: keeping" $langs
+
+keep() { # keep NAME: is a directory/file language tag one of $langs?
+	base=$(printf '%s' "$1" | sed 's/[_.@].*//')
+	for l in $langs; do [ "$base" = "$l" ] && return 0; done
+	return 1
+}
+
+before=$(du -sm "$ROOT/usr/share/locale" | cut -f1)
+
+# /usr/share/locale/<lang>/ (gettext, KDE, Qt-based), man/<lang>/, help/<lang>/
+for dir in usr/share/locale usr/share/man usr/share/help; do
+	[ -d "$ROOT/$dir" ] || continue
+	for d in "$ROOT/$dir"/*/; do
+		name=$(basename "$d")
+		case "$dir:$name" in
+		usr/share/man:man[0-9]* | usr/share/help:C) continue ;; # English originals
+		esac
+		keep "$name" || rm -rf "$d"
+	done
+done
+
+# Qt's own translations: /usr/share/qt6/translations/<module>_<lang>.qm
+for f in "$ROOT"/usr/share/qt6/translations/*_*.qm; do
+	[ -e "$f" ] || continue
+	tag=$(basename "$f" .qm | sed 's/^[a-z]*_\(help_\)\{0,1\}//')
+	keep "$tag" || rm -f "$f"
+done
+
+# Qt WebEngine's (Chromium) UI strings: .../qtwebengine_locales/<lang>[-XX].pak
+for f in "$ROOT"/usr/share/qt6/translations/qtwebengine_locales/*.pak; do
+	[ -e "$f" ] || continue
+	tag=$(basename "$f" .pak | sed 's/-.*//')
+	keep "$tag" || rm -f "$f"
+done
+
+# Same rule for packages installed or updated later.
+cfg="$ROOT/etc/dpkg/dpkg.cfg.d/ember-locales"
+{
+	echo "# Written by the installer (trim-locales): only these languages' translations"
+	echo "# are installed. Delete this file to get all languages with later updates."
+	echo "path-exclude=/usr/share/locale/*/*"
+	echo "path-exclude=/usr/share/man/*/*"
+	echo "path-include=/usr/share/man/man*"
+	echo "path-exclude=/usr/share/help/*/*"
+	echo "path-include=/usr/share/help/C/*"
+	echo "path-exclude=/usr/share/qt6/translations/*_*.qm"
+	echo "path-exclude=/usr/share/qt6/translations/qtwebengine_locales/*"
+	for l in $langs; do
+		for p in "$l" "${l}_*" "${l}@*"; do
+			echo "path-include=/usr/share/locale/$p/*"
+			echo "path-include=/usr/share/man/$p/*"
+			echo "path-include=/usr/share/help/$p/*"
+		done
+		echo "path-include=/usr/share/qt6/translations/*_${l}.qm"
+		echo "path-include=/usr/share/qt6/translations/*_${l}_*.qm"
+		echo "path-include=/usr/share/qt6/translations/qtwebengine_locales/${l}.pak"
+		echo "path-include=/usr/share/qt6/translations/qtwebengine_locales/${l}-*.pak"
+	done
+} > "$cfg"
+
+after=$(du -sm "$ROOT/usr/share/locale" | cut -f1)
+echo "trim-locales: /usr/share/locale ${before} MB -> ${after} MB"

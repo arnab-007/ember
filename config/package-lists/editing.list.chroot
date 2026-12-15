@@ -17,10 +17,6 @@ fonts-liberation
 pdfarranger
 xournalpp
 
-# --- images: photo editing, vector graphics ---
-gimp
-inkscape
-
-# --- media: video and audio editing ---
-kdenlive
+# --- audio editing (GIMP, Inkscape and Kdenlive are optional apps in
+#     Welcome to Ember, kept off the ISO for size) ---
 audacity

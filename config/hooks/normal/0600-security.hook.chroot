@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 systemctl enable firewalld.service apparmor.service unattended-upgrades.service
-systemctl enable third-party-firstboot.service snapper-firstboot.service
+systemctl enable snapper-firstboot.service
 
 # Firewall settings page: Debian selects firewalld's "server" polkit policy,
 # under which even *reading* the firewall state needs an admin password, so

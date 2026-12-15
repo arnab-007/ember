@@ -1,6 +1,6 @@
 # Visual Studio Code (https://code.visualstudio.com). Its licence does not
-# allow bundling, so third-party-firstboot.service installs it on the first
-# boot of an installed system.
+# allow bundling, so Welcome to Ember (ember-welcome) offers it after the
+# first login on an installed system.
 Types: deb
 URIs: https://packages.microsoft.com/repos/code
 Suites: stable

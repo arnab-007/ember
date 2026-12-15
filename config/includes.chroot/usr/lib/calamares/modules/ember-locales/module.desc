@@ -1,0 +1,9 @@
+# Ember: keep only the chosen languages' translations on the new system
+# (see /usr/lib/ember/trim-locales). Added to the "exec" sequence in
+# /etc/calamares/settings.conf by hook 0060.
+---
+type:       "job"
+name:       "ember-locales"
+interface:  "process"
+command:    "/usr/lib/ember/trim-locales --calamares"
+timeout:    600

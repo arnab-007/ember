@@ -1,6 +1,6 @@
 # Warp terminal (https://www.warp.dev). Warp's licence does not allow
-# bundling its package in the ISO, so third-party-firstboot.service installs it
-# from this repository on the first boot of an installed system.
+# bundling its package in the ISO, so Welcome to Ember (ember-welcome) offers
+# it from this repository after the first login on an installed system.
 Types: deb
 URIs: https://releases.warp.dev/linux/deb
 Suites: stable

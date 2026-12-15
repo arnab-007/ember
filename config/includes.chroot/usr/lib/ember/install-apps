@@ -1,0 +1,46 @@
+#!/bin/sh
+# Root part of Welcome to Ember (ember-welcome), run through pkexec: installs
+# the optional apps the user ticked, from their official sources. Only the
+# app names below are accepted; anything else is refused.
+#   code        Visual Studio Code   Microsoft's repository (licence does not
+#   warp        Warp terminal        Warp's repository       allow bundling;
+#   proton-mail Proton Mail desktop  Proton's .deb           repos pinned in
+#                                                            preferences.d/90-third-party)
+#   gimp, inkscape, kdenlive         Debian (kept off the ISO for size)
+# Exits non-zero if any of them could not be installed.
+set -eu
+
+# Proton's official package, Stable channel, pinned to one version and
+# checked against the SHA-512 Proton publishes in
+# https://proton.me/download/mail/linux/version.json
+PROTON_VERSION=1.16.1
+PROTON_SHA512=5e2585499351eaf025add077823e3a842833c57922274a7605aca93f56a4af7584133626b869ffe6e10db81e2b82004b9d122b229d9fd53ce1b37be894c51905
+
+[ $# -gt 0 ] || { echo "usage: $0 code|warp|proton-mail|gimp|inkscape|kdenlive ..." >&2; exit 2; }
+
+apt_pkgs=""
+proton=no
+for app in "$@"; do
+	case "$app" in
+	code | gimp | inkscape | kdenlive) apt_pkgs="$apt_pkgs $app" ;;
+	warp) apt_pkgs="$apt_pkgs warp-terminal" ;;
+	proton-mail) proton=yes ;;
+	*) echo "refused: $app" >&2; exit 2 ;;
+	esac
+done
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+# shellcheck disable=SC2086
+[ -z "$apt_pkgs" ] || apt-get install -y $apt_pkgs
+
+if [ "$proton" = yes ] &&
+	! dpkg-query -W -f '${Status}' proton-mail 2>/dev/null | grep -q 'ok installed'; then
+	tmp=$(mktemp -d)
+	trap 'rm -rf "$tmp"' EXIT
+	curl -fsSL --retry 3 -o "$tmp/proton-mail.deb" \
+		"https://proton.me/download/mail/linux/${PROTON_VERSION}/ProtonMail-desktop-beta.deb"
+	echo "${PROTON_SHA512}  $tmp/proton-mail.deb" | sha512sum -c -
+	apt-get install -y --no-install-recommends "$tmp/proton-mail.deb"
+fi
+echo "All selected apps are installed."

@@ -1,0 +1,231 @@
+#!/usr/bin/python3
+"""Welcome to Ember: install optional apps with a few tick boxes.
+
+  ember-welcome               open the window
+  ember-welcome --first-login at login: open once on an installed system
+
+The apps are kept off the ISO, because their licences do not allow bundling
+(VS Code, Warp), or for size (Proton Mail, GIMP, Inkscape, Kdenlive). The root
+part, /usr/lib/ember/install-apps, runs through pkexec and accepts only the
+app names below.
+"""
+
+import os
+import subprocess
+import sys
+
+from PyQt6.QtCore import QProcess, Qt
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QDialog,
+    QDialogButtonBox,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPlainTextEdit,
+    QProgressBar,
+    QPushButton,
+    QVBoxLayout,
+)
+
+ROOT_HELPER = "/usr/lib/ember/install-apps"
+MARKER = os.path.join(
+    os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")),
+    "ember",
+    "welcome-done",
+)
+
+# (name for install-apps, Debian package, title, description, ticked by default)
+APPS = [
+    ("code", "code", "Visual Studio Code", "Code editor, from Microsoft's repository", True),
+    ("warp", "warp-terminal", "Warp", "Modern terminal, from Warp's repository", True),
+    ("proton-mail", "proton-mail", "Proton Mail", "Encrypted email desktop app, from Proton", True),
+    ("gimp", "gimp", "GIMP", "Photo editing and image retouching", False),
+    ("inkscape", "inkscape", "Inkscape", "Vector graphics: logos, diagrams, illustrations", False),
+    ("kdenlive", "kdenlive", "Kdenlive", "Video editing", False),
+]
+
+
+def live_session():
+    try:
+        with open("/proc/cmdline") as f:
+            return "boot=live" in f.read().split()
+    except OSError:
+        return False
+
+
+def installed(package):
+    r = subprocess.run(
+        ["dpkg-query", "-W", "-f", "${Status}", package],
+        capture_output=True,
+        text=True,
+    )
+    return r.returncode == 0 and r.stdout.endswith("ok installed")
+
+
+def mark_done():
+    os.makedirs(os.path.dirname(MARKER), exist_ok=True)
+    open(MARKER, "a").close()
+
+
+class Welcome(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Welcome to Ember")
+        self.setWindowIcon(QIcon.fromTheme("ember-logo"))
+        self.proc = None
+
+        layout = QVBoxLayout(self)
+
+        head = QHBoxLayout()
+        logo = QLabel()
+        logo.setPixmap(QIcon.fromTheme("ember-logo").pixmap(64, 64))
+        head.addWidget(logo)
+        title = QLabel(
+            "<h2>Welcome to Ember</h2>"
+            "Tick the apps you want and choose <b>Install</b>. They download "
+            "from their official sources, so the computer must be online.<br>"
+            "You can open this window again later: <b>Welcome to Ember</b> in "
+            "the app menu."
+        )
+        title.setWordWrap(True)
+        head.addWidget(title, 1)
+        layout.addLayout(head)
+
+        box = QGroupBox("Optional apps")
+        box_layout = QVBoxLayout(box)
+        self.boxes = []
+        for app, package, name, description, default in APPS:
+            cb = QCheckBox(f"{name}  –  {description}")
+            cb.setProperty("app", app)
+            cb.setProperty("package", package)
+            cb.setProperty("default", default)
+            box_layout.addWidget(cb)
+            self.boxes.append(cb)
+        layout.addWidget(box)
+
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 0)
+        self.progress.hide()
+        layout.addWidget(self.progress)
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMinimumHeight(160)
+        self.log.hide()
+        layout.addWidget(self.log)
+
+        buttons = QDialogButtonBox()
+        self.details = QPushButton("Show details")
+        self.details.setCheckable(True)
+        self.details.toggled.connect(self.log.setVisible)
+        self.details.hide()
+        buttons.addButton(self.details, QDialogButtonBox.ButtonRole.ActionRole)
+        self.install = QPushButton(QIcon.fromTheme("download"), "Install")
+        self.install.clicked.connect(self.start_install)
+        buttons.addButton(self.install, QDialogButtonBox.ButtonRole.AcceptRole)
+        self.close_button = buttons.addButton(QDialogButtonBox.StandardButton.Close)
+        self.close_button.clicked.connect(self.close)
+        layout.addWidget(buttons)
+
+        self.refresh(first=True)
+        self.resize(560, self.sizeHint().height())
+
+    def refresh(self, first=False):
+        left = 0
+        for cb in self.boxes:
+            if installed(cb.property("package")):
+                cb.setChecked(True)
+                cb.setEnabled(False)
+                if "(installed)" not in cb.text():
+                    cb.setText(cb.text() + "  (installed)")
+            else:
+                left += 1
+                cb.setEnabled(True)
+                if first:
+                    cb.setChecked(cb.property("default"))
+        self.install.setEnabled(left > 0)
+        if left == 0:
+            self.status.setText("All optional apps are installed.")
+
+    def selected(self):
+        return [cb.property("app") for cb in self.boxes if cb.isEnabled() and cb.isChecked()]
+
+    def start_install(self):
+        apps = self.selected()
+        if not apps:
+            self.status.setText("Tick at least one app first.")
+            return
+        for cb in self.boxes:
+            cb.setEnabled(False)
+        self.install.setEnabled(False)
+        self.close_button.setEnabled(False)
+        self.details.show()
+        self.progress.show()
+        self.log.clear()
+        self.status.setText("Installing… this can take a few minutes.")
+        self.proc = QProcess(self)
+        self.proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        self.proc.readyReadStandardOutput.connect(self.read_output)
+        self.proc.finished.connect(self.finished)
+        self.proc.start("pkexec", [ROOT_HELPER] + apps)
+
+    def read_output(self):
+        text = bytes(self.proc.readAllStandardOutput()).decode(errors="replace")
+        self.log.moveCursor(self.log.textCursor().MoveOperation.End)
+        self.log.insertPlainText(text)
+        self.log.ensureCursorVisible()
+
+    def finished(self, code, _status):
+        self.proc = None
+        self.progress.hide()
+        self.close_button.setEnabled(True)
+        self.refresh()
+        if code == 0:
+            self.status.setText("Done. The new apps are in the app menu.")
+        elif code in (126, 127):
+            self.status.setText("Not installed: the password was not entered.")
+        else:
+            self.status.setText(
+                "Some apps could not be installed. Check the internet "
+                "connection and choose Install again."
+            )
+            self.details.setChecked(True)
+
+    def closeEvent(self, event):
+        if self.proc is not None:
+            event.ignore()
+            return
+        mark_done()
+        event.accept()
+
+    def reject(self):  # Esc
+        self.close()
+
+
+def main():
+    first_login = "--first-login" in sys.argv[1:]
+    if first_login and (live_session() or os.path.exists(MARKER)):
+        return 0
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("org.ember.welcome")
+    if live_session():
+        QMessageBox.information(
+            None,
+            "Welcome to Ember",
+            "Optional apps can only be added on an installed system. "
+            "Install Ember first, then open Welcome to Ember again.",
+        )
+        return 0
+    w = Welcome()
+    w.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
