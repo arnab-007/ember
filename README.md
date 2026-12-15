@@ -61,7 +61,7 @@ with the report.
 
 ## Build
 
-The ISO is built by GitHub Actions on every push (see `.github/workflows/build-iso.yml`) and attached as a workflow artifact. The build fails if the ISO reaches 2 GiB (GitHub's release file limit).
+The ISO is built by GitHub Actions on every push (see `.github/workflows/build-iso.yml`) and attached as a workflow artifact. The build fails if the ISO reaches 2 GiB (GitHub's release file limit). A smoke test then boots the ISO in QEMU, under BIOS and under UEFI with Secure Boot, and checks the live session over the serial console (`tools/smoke-boot.py`; run it locally with `python3 tools/smoke-boot.py --fw uefi --iso ember-*.iso`).
 
 To build on any Linux machine with Docker: `scripts/docker-build.sh` (add `--purge` for a fully clean build).
 
