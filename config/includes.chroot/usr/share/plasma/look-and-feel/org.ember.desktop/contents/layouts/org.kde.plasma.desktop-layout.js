@@ -27,6 +27,7 @@ clock.writeConfig("showDate", true);
 clock.writeConfig("dateDisplayFormat", "BesideTime");
 clock.writeConfig("dateFormat", "custom");
 clock.writeConfig("customDateFormat", "ddd d MMM");
+clock.writeConfig("use24hFormat", 2); // 24-hour clock, whatever the locale
 
 // --- dock ---
 var dock = new Panel;
