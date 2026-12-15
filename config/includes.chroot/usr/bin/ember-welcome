@@ -13,6 +13,7 @@ app names below.
 import os
 import subprocess
 import sys
+import time
 
 from PyQt6.QtCore import QProcess, Qt
 from PyQt6.QtGui import QIcon
@@ -130,7 +131,7 @@ class Welcome(QDialog):
         self.install.clicked.connect(self.start_install)
         buttons.addButton(self.install, QDialogButtonBox.ButtonRole.AcceptRole)
         self.close_button = buttons.addButton(QDialogButtonBox.StandardButton.Close)
-        self.close_button.clicked.connect(self.close)
+        self.close_button.clicked.connect(self.dismiss)
         layout.addWidget(buttons)
 
         self.refresh(first=True)
@@ -183,6 +184,7 @@ class Welcome(QDialog):
 
     def finished(self, code, _status):
         self.proc = None
+        mark_done()
         self.progress.hide()
         self.close_button.setEnabled(True)
         self.refresh()
@@ -201,17 +203,48 @@ class Welcome(QDialog):
         if self.proc is not None:
             event.ignore()
             return
-        mark_done()
         event.accept()
 
+    def dismiss(self):
+        # Only the Close button, Esc or an install run count as "seen":
+        # logging out or shutting down also closes the window (and so does
+        # its title-bar button, which cannot be told apart from that), and
+        # then it opens again at the next login.
+        if self.proc is None:
+            mark_done()
+            self.close()
+
     def reject(self):  # Esc
-        self.close()
+        self.dismiss()
+
+
+def plasma_welcome_running():
+    return (
+        subprocess.run(
+            ["pgrep", "-u", str(os.getuid()), "-x", "plasma-welcome"],
+            stdout=subprocess.DEVNULL,
+        ).returncode
+        == 0
+    )
+
+
+def wait_for_plasma_welcome():
+    """On the first login KDE's own tour (Plasma Welcome) opens too and would
+    cover this window: give it time to start, then wait until it is closed."""
+    for _ in range(30):
+        if plasma_welcome_running():
+            break
+        time.sleep(1)
+    while plasma_welcome_running():
+        time.sleep(2)
 
 
 def main():
     first_login = "--first-login" in sys.argv[1:]
     if first_login and (live_session() or os.path.exists(MARKER)):
         return 0
+    if first_login:
+        wait_for_plasma_welcome()
     app = QApplication(sys.argv)
     app.setDesktopFileName("org.ember.welcome")
     if live_session():
