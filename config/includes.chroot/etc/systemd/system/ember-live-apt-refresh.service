@@ -1,0 +1,18 @@
+[Unit]
+Description=Fetch package lists for the live session (Discover)
+# The ISO ships no package lists, so Discover in the live session cannot
+# show Debian apps until they are fetched. Installed systems are skipped.
+ConditionKernelCommandLine=boot=live
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# Type=exec so boot does not wait for the download; "-" so being offline
+# does not leave a failed unit.
+Type=exec
+ExecStart=-/usr/bin/apt-get -q update
+Nice=10
+TimeoutStartSec=10min
+
+[Install]
+WantedBy=multi-user.target
